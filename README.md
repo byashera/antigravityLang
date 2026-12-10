@@ -1,23 +1,36 @@
 <div align="center">
 
+<img src="docs/installer-icon.png" alt="antigravityLang installer icon" width="68" height="68">
+
 # antigravityLang
 
-**Interface translations for Antigravity Desktop on Windows.**
+**Antigravity Desktop, in your language.**
 
 Türkçe · Deutsch · Español · Français
 
-[![Download the graphical Windows installer](https://img.shields.io/badge/Windows_Installer-EXE-635BCE?style=for-the-badge)](https://github.com/byashera/antigravityLang/releases/download/v1.0.1/antigravityLang-v1.0.1-Setup.exe)
-[![Download the portable Windows package](https://img.shields.io/badge/Portable_Package-ZIP-394452?style=for-the-badge)](https://github.com/byashera/antigravityLang/releases/download/v1.0.1/antigravityLang-v1.0.1-Windows.zip)
+<a href="https://github.com/byashera/antigravityLang/releases/download/v1.0.1/antigravityLang-v1.0.1-Setup.exe"><img src="https://img.shields.io/badge/Download%20Windows%20installer-EXE-6354D8?style=for-the-badge" height="36" alt="Download Windows installer EXE"></a>
+&nbsp;&nbsp;
+<a href="https://github.com/byashera/antigravityLang/releases/download/v1.0.1/antigravityLang-v1.0.1-Windows.zip"><img src="https://img.shields.io/badge/Download%20portable%20package-ZIP-127D73?style=for-the-badge" height="36" alt="Download portable package ZIP"></a>
 
-[Setup guide](#setup-guide) · [Supported builds](#supported-builds) · [Release notes](https://github.com/byashera/antigravityLang/releases/tag/v1.0.1)
+[Setup guide](#-install-on-windows) &nbsp;·&nbsp; [Compatibility](#-supported-builds) &nbsp;·&nbsp; [v1.0.1 release notes](https://github.com/byashera/antigravityLang/releases/tag/v1.0.1)
 
 </div>
 
+---
+
+## 📸 Installer walkthrough
+
+| Ready to install | Patch installed |
+| :---: | :---: |
+| <a href="docs/screenshots/01-ready.png"><img src="docs/screenshots/01-ready.png" alt="Compatibility check passed on Antigravity 2.39.0" width="360"></a> | <a href="docs/screenshots/03-installed.png"><img src="docs/screenshots/03-installed.png" alt="The graphical installer confirms the patch was applied" width="360"></a> |
+
 <p align="center">
-  <img src="docs/screenshots/02-installing.png" alt="Windows installer applying the language patch with live setup output" width="620">
+  <a href="docs/screenshots/02-installing.png"><img src="docs/screenshots/02-installing.png" alt="The installer showing backup and verification in its live setup console" width="540"></a>
+  <br>
+  <sub>Live output from an installation on Antigravity Desktop 2.39.0.</sub>
 </p>
 
-## Setup guide
+## 📦 Install on Windows
 
 **Quit Antigravity from the Windows system tray** before installing or restoring.
 
@@ -30,16 +43,7 @@ Reopen Antigravity and choose a language under **Settings → General → Interf
 
 Setup saves and verifies the original archive before applying the patch. Backups are stored in `%LOCALAPPDATA%\Antigravity Localization\backups`. The v1.0.1 EXE is unsigned, so Windows may show an unknown-publisher warning.
 
-<details>
-<summary>View the ready and completed setup screens</summary>
-
-| Compatibility check passed | Patch installed |
-| :---: | :---: |
-| <img src="docs/screenshots/01-ready.png" alt="The installer is ready after checking Antigravity 2.39.0" width="320"> | <img src="docs/screenshots/03-installed.png" alt="The installer confirms the patch was applied" width="320"> |
-
-</details>
-
-## Supported builds
+## 🧩 Supported builds
 
 **Windows** · Antigravity Desktop `2.36.0`, `2.37.0`, `2.38.0`, and `2.39.0`.
 
@@ -58,7 +62,7 @@ The graphical launcher is in [`installer/`](installer). The EXE and BAT launcher
 
 </details>
 
-## License
+## 📄 License
 
 This independent community patch modifies a local Antigravity Desktop installation. Review the [Antigravity Terms of Service](https://antigravity.google/terms/) before applying it.
 
