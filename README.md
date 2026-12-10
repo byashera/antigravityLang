@@ -27,7 +27,7 @@ Türkçe · Deutsch · Español · Français
 </p>
 
 <details>
-<summary><strong>View live setup output and the completed installation</strong></summary>
+<summary><strong>More screenshots</strong></summary>
 
 <p align="center">
   <a href="docs/screenshots/02-installing.png"><img src="docs/screenshots/02-installing.png" alt="Live console showing the patch being applied" width="330"></a>
