@@ -20,15 +20,24 @@ Türkçe · Deutsch · Español · Français
 
 ## 📸 Installer walkthrough
 
-| Ready to install | Patch installed |
-| :---: | :---: |
-| <a href="docs/screenshots/01-ready.png"><img src="docs/screenshots/01-ready.png" alt="Compatibility check passed on Antigravity 2.39.0" width="360"></a> | <a href="docs/screenshots/03-installed.png"><img src="docs/screenshots/03-installed.png" alt="The graphical installer confirms the patch was applied" width="360"></a> |
+<p align="center">
+  <a href="docs/screenshots/01-ready.png"><img src="docs/screenshots/01-ready.png" alt="Compatibility check passed on Antigravity 2.39.0" width="520"></a>
+  <br>
+  <sub>Compatibility check before applying the patch.</sub>
+</p>
+
+<details>
+<summary><strong>View live setup output and the completed installation</strong></summary>
 
 <p align="center">
-  <a href="docs/screenshots/02-installing.png"><img src="docs/screenshots/02-installing.png" alt="The installer showing backup and verification in its live setup console" width="540"></a>
+  <a href="docs/screenshots/02-installing.png"><img src="docs/screenshots/02-installing.png" alt="Live console showing the patch being applied" width="330"></a>
+  &nbsp;
+  <a href="docs/screenshots/03-installed.png"><img src="docs/screenshots/03-installed.png" alt="The installer confirms the patch was applied" width="330"></a>
   <br>
-  <sub>Live output from an installation on Antigravity Desktop 2.39.0.</sub>
+  <sub>Installation in progress on the left and completed on the right.</sub>
 </p>
+
+</details>
 
 ## 📦 Install on Windows
 
