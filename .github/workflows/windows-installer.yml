@@ -1,0 +1,33 @@
+name: Build Windows installer for signing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Check out installer source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Build from the published Windows package
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:RUNNER_TEMP 'antigravityLang-v1.0.1-Windows.zip'
+          $output = Join-Path $env:RUNNER_TEMP 'antigravityLang-v1.0.1-Setup.exe'
+          Invoke-WebRequest -Uri 'https://github.com/byashera/antigravityLang/releases/download/v1.0.1/antigravityLang-v1.0.1-Windows.zip' -OutFile $package
+          ./installer/Build-WindowsInstaller.ps1 -PackagePath $package -OutputPath $output
+
+      - name: Store unsigned input for code signing
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: windows-installer-signing-input
+          path: ${{ runner.temp }}/antigravityLang-v1.0.1-Setup.exe
+          if-no-files-found: error
+          retention-days: 7

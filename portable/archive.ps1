@@ -139,7 +139,7 @@ function Initialize-LocalizationLanguage([string]$File) {
     }
 }
 
-function Invoke-LocalizationArchive([string]$Archive, [string]$Version, [string]$BackupRoot, [switch]$Restore, [switch]$CheckOnly, [scriptblock]$BeforeReplace, [scriptblock]$ConfirmRestore, [string]$LegacyBackupRoot, [scriptblock]$OnMigration, [scriptblock]$ConfirmInstall, [string]$LanguageFile) {
+function Invoke-LocalizationArchive([string]$Archive, [string]$Version, [string]$BackupRoot, [switch]$Restore, [switch]$CheckOnly, [scriptblock]$BeforeReplace, [scriptblock]$ConfirmRestore, [string]$LegacyBackupRoot, [scriptblock]$OnMigration, [scriptblock]$ConfirmInstall, [string]$LanguageFile, [scriptblock]$OnStage) {
     $release = Get-LocalizationRelease $Version
     $current = Get-ArchiveHash $Archive
     $backup = Join-Path $BackupRoot "app-$Version-$($release.original).asar"
@@ -149,16 +149,19 @@ function Invoke-LocalizationArchive([string]$Archive, [string]$Version, [string]
     $original = $Archive
     $previousBackup = $null
     if ($current -cne $expected) {
-        if ($Restore -or -not (Test-PreviousLocalization $Archive $Version)) {
+        if (-not (Test-PreviousLocalization $Archive $Version)) {
             throw 'This archive does not match a supported build.'
         }
+    }
+    if ($Restore -or $current -cne $expected) {
         $original = Find-OriginalArchive $Archive $LegacyBackupRoot $backup $release.original
-        if (-not $original) { throw 'A previous language patch was found, but its verified original backup is missing.' }
+        if (-not $original) { throw 'The matching original backup is missing or damaged.' }
+    }
+    if ($Restore) {
+        $backup = $original
+    } elseif ($current -cne $expected) {
         $previousBackup = Join-Path $BackupRoot "previous-$Version-$current.asar"
         if ($OnMigration) { & $OnMigration $original }
-    }
-    if ($Restore -and (-not [IO.File]::Exists($backup) -or (Get-ArchiveHash $backup) -cne $release.original)) {
-        throw 'The matching original backup is missing or damaged.'
     }
     if ($CheckOnly) { return @{ Changed = $false; Backup = $backup } }
     if ($Restore -and $ConfirmRestore -and -not (& $ConfirmRestore $backup)) {
@@ -171,15 +174,20 @@ function Invoke-LocalizationArchive([string]$Archive, [string]$Version, [string]
     $replacementBackup = "$staged.previous"
     try {
         if ($Restore) {
+            if ($OnStage) { & $OnStage 'Staging the verified original archive.' }
             [IO.File]::Copy($backup, $staged)
         } else {
+            if ($OnStage) { & $OnStage 'Building the localized archive.' }
             Expand-LocalizationArchive $original $staged $release
+            if ($OnStage) { & $OnStage 'Saving a verified copy of the original archive.' }
             Save-VerifiedArchive $original $backup $release.original
             if ($previousBackup) { Save-VerifiedArchive $Archive $previousBackup $current }
         }
+        if ($OnStage) { & $OnStage 'Checking the staged archive.' }
         if ((Get-ArchiveHash $staged) -cne $wanted) { throw 'The staged archive failed verification.' }
         if ($BeforeReplace) { & $BeforeReplace }
         if ((Get-ArchiveHash $Archive) -cne $current) { throw 'The installed archive changed during verification. Try again.' }
+        if ($OnStage) { & $OnStage 'Replacing the Antigravity archive.' }
         [IO.File]::Replace($staged, $Archive, $replacementBackup)
         if (-not $Restore -and $LanguageFile) {
             try { Initialize-LocalizationLanguage $LanguageFile }

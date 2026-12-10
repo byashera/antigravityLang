@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Install', 'Remove')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('Inspect', 'Install', 'Remove')][string]$Action,
     [switch]$CheckOnly
 )
 
@@ -12,7 +12,8 @@ function Write-SetupStatus([string]$Label, [string]$Message, [ConsoleColor]$Colo
 }
 
 $remove = $Action -eq 'Remove'
-$operation = if ($remove) { 'Restore original interface' } else { 'Install language patch' }
+$inspect = $Action -eq 'Inspect'
+$operation = if ($inspect) { 'Check installation' } elseif ($remove) { 'Restore original interface' } else { 'Install language patch' }
 Write-Host ''
 Write-Host '  ANTIGRAVITY LOCALIZATION' -ForegroundColor Cyan
 Write-Host "  $operation" -ForegroundColor White
@@ -23,6 +24,13 @@ try {
     $app = Get-InstalledAntigravity
     Write-SetupStatus 'Desktop' $app.Version
     Write-SetupStatus 'Archive' 'Checking SHA-256...'
+    if ($inspect) {
+        $release = Get-LocalizationRelease $app.Version
+        $current = Get-ArchiveHash $app.Archive
+        $remove = $current -cne $release.original -and
+            ($current -ceq $release.patched -or (Test-PreviousLocalization $app.Archive $app.Version))
+    }
+    if ($inspect) { $CheckOnly = $true }
     $result = Invoke-LocalizationArchive $app.Archive $app.Version $app.BackupRoot -LegacyBackupRoot $app.LegacyBackupRoot -LanguageFile $app.LanguageFile -Restore:$remove -CheckOnly:$CheckOnly -BeforeReplace ${function:Assert-AntigravityClosed} -OnMigration {
         param($Original)
         Write-SetupStatus 'Upgrade' 'Previous language patch detected.'
@@ -38,12 +46,16 @@ try {
         Write-Host ''
         $answer = Read-Host '  Restore the original archive? [y/N]'
         return ([string]$answer).Trim() -match '^(y|yes)$'
+    } -OnStage {
+        param($Message)
+        Write-SetupStatus 'Stage' $Message
     }
 
     Write-Host ''
     if ($result.Cancelled) {
         Write-SetupStatus 'Cancelled' 'No changes were made.' 'Yellow'
     } elseif ($CheckOnly) {
+        if ($inspect) { Write-SetupStatus 'Mode' $(if ($remove) { 'Remove' } else { 'Install' }) }
         Write-SetupStatus 'Ready' 'Compatibility check passed.' 'Green'
     } elseif ($remove) {
         $message = if ($result.Changed) { 'The original interface has been restored.' } else { 'The original archive is already installed.' }
