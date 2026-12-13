@@ -6,10 +6,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$expectedHash = '90bf672c414f2a0801ca78ecd3c427ebbd61f27bd4c8468cb0940525ef6a1a40'
+$expectedHash = '10d45fe11941ea202de3a0ea9ad2b97833595d71e59ee9fee695086022b2975b'
 $package = (Get-Item -LiteralPath $PackagePath).FullName
 if ((Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash -ine $expectedHash) {
-    throw 'The package does not match the published antigravityLang v1.0.1 ZIP.'
+    throw 'The package does not match the published antigravityLang v1.0.2 ZIP.'
 }
 
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'

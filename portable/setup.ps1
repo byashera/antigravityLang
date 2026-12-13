@@ -27,7 +27,7 @@ try {
     if ($inspect) {
         $release = Get-LocalizationRelease $app.Version
         $current = Get-ArchiveHash $app.Archive
-        $remove = $current -cne $release.original -and
+        $remove = $release.upgradeFrom -cnotcontains $current -and $current -cne $release.original -and
             ($current -ceq $release.patched -or (Test-PreviousLocalization $app.Archive $app.Version))
     }
     if ($inspect) { $CheckOnly = $true }

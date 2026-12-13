@@ -8,11 +8,11 @@
 
 Türkçe · Deutsch · Español · Français
 
-<a href="https://github.com/byashera/antigravityLang/releases/download/v1.0.1/antigravityLang-v1.0.1-Setup.exe"><img src="https://img.shields.io/badge/Download%20Windows%20installer-EXE-6354D8?style=for-the-badge" height="36" alt="Download Windows installer EXE"></a>
+<a href="https://github.com/byashera/antigravityLang/releases/download/v1.0.2/antigravityLang-v1.0.2-Setup.exe"><img src="https://img.shields.io/badge/Download%20Windows%20installer-EXE-6354D8?style=for-the-badge" height="36" alt="Download Windows installer EXE"></a>
 &nbsp;&nbsp;
-<a href="https://github.com/byashera/antigravityLang/releases/download/v1.0.1/antigravityLang-v1.0.1-Windows.zip"><img src="https://img.shields.io/badge/Download%20portable%20package-ZIP-127D73?style=for-the-badge" height="36" alt="Download portable package ZIP"></a>
+<a href="https://github.com/byashera/antigravityLang/releases/download/v1.0.2/antigravityLang-v1.0.2-Windows.zip"><img src="https://img.shields.io/badge/Download%20portable%20package-ZIP-127D73?style=for-the-badge" height="36" alt="Download portable package ZIP"></a>
 
-[Setup guide](#-install-on-windows) &nbsp;·&nbsp; [Compatibility](#-supported-builds) &nbsp;·&nbsp; [v1.0.1 release notes](https://github.com/byashera/antigravityLang/releases/tag/v1.0.1)
+[Setup guide](#-install-on-windows) &nbsp;·&nbsp; [Compatibility](#-supported-builds) &nbsp;·&nbsp; [v1.0.2 release notes](https://github.com/byashera/antigravityLang/releases/tag/v1.0.2)
 
 </div>
 
@@ -50,11 +50,13 @@ Türkçe · Deutsch · Español · Français
 
 Reopen Antigravity and choose a language under **Settings → General → Interface language**. The first launch after applying the patch starts in English.
 
-Setup saves and verifies the original archive before applying the patch. Backups are stored in `%LOCALAPPDATA%\Antigravity Localization\backups`. The v1.0.1 EXE is unsigned, so Windows may show an unknown-publisher warning.
+Setup saves and verifies the original archive before applying the patch. Backups are stored in `%LOCALAPPDATA%\Antigravity Localization\backups`. The v1.0.2 EXE is unsigned, so Windows may show an unknown-publisher warning.
 
 ## 🧩 Supported builds
 
-**Windows** · Antigravity Desktop `2.36.0`, `2.37.0`, `2.38.0`, and `2.39.0`.
+**Windows** · Antigravity Desktop `2.36.0`, `2.37.0`, `2.38.0`, `2.39.0`, and `2.40.0`.
+
+**New in v1.0.2:** Antigravity Desktop 2.40.0 support, including the language picker in Settings. All four languages now cover more browser tab controls, model and quota labels, project invitations, and queued-message notices.
 
 Setup verifies both the version and the archive’s SHA-256 fingerprint. To check compatibility only, run `Install.bat -CheckOnly` or pass `-CheckOnly` to the EXE.
 
@@ -66,7 +68,7 @@ The translations cover menus, settings, common interface messages, and parts of 
 The graphical launcher is in [`installer/`](installer). The EXE and BAT launchers use the scripts in [`portable/`](portable). On Windows, pass the published ZIP to the build script:
 
 ```powershell
-.\installer\Build-WindowsInstaller.ps1 -PackagePath .\antigravityLang-v1.0.1-Windows.zip -OutputPath .\antigravityLang-v1.0.1-Setup.exe
+.\installer\Build-WindowsInstaller.ps1 -PackagePath .\antigravityLang-v1.0.2-Windows.zip -OutputPath .\antigravityLang-v1.0.2-Setup.exe
 ```
 
 </details>
