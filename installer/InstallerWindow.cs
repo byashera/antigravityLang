@@ -79,7 +79,7 @@ internal sealed class InstallerWindow : Form
             Bounds = new Rectangle(28, 31, 64, 64)
         });
         Controls.Add(TextLabel("Language Setup", 26F, Ink, true, 112, 23, 496, 51));
-        Controls.Add(TextLabel("Turkish, German, Spanish, and French for Antigravity.", 10F, Muted, false, 115, 79, 490, 25));
+        Controls.Add(TextLabel("15 interface languages for Antigravity.", 10F, Muted, false, 115, 79, 490, 25));
         Controls.Add(new Panel { Bounds = new Rectangle(28, 123, 584, 1), BackColor = Border });
 
         var card = new Panel { Bounds = new Rectangle(28, 146, 584, 112), BackColor = Background };
@@ -106,7 +106,7 @@ internal sealed class InstallerWindow : Form
         card.Controls.Add(version);
         Controls.Add(card);
 
-        Controls.Add(TextLabel("Installer v1.0.2", 9F, Muted, false, 28, 298, 156, 24));
+        Controls.Add(TextLabel("Installer v1.1.0", 9F, Muted, false, 28, 298, 156, 24));
         check = ActionButton("Check again", new Rectangle(338, 280, 122, 44), false);
         install = ActionButton("Install patch", new Rectangle(472, 280, 140, 44), true);
         check.Click += async delegate { await RunOperation(SetupAction.Inspect); };

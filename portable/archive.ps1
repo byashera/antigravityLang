@@ -149,7 +149,7 @@ function Invoke-LocalizationArchive([string]$Archive, [string]$Version, [string]
     $original = $Archive
     $previousBackup = $null
     if ($current -cne $expected) {
-        if (-not (Test-PreviousLocalization $Archive $Version)) {
+        if ($release.upgradeFrom -cnotcontains $current -and -not (Test-PreviousLocalization $Archive $Version)) {
             throw 'This archive does not match a supported build.'
         }
     }
