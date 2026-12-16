@@ -61,13 +61,17 @@ The language menu shows up to five options at a time. Its scrollbar stays visibl
 
 Settings and shortcut searches accept terms in the selected language. The patch preserves model and command names.
 
+## 🐝 Swarm panel
+
+On Antigravity 2.41.1, the Swarm panel follows the selected interface language while it is open. Its empty-state title, instructions, and waiting status update immediately. The /swarm command keeps its original spelling.
+
 ## 🧩 Supported builds
 
 **Windows** · Antigravity Desktop `2.36.0`, `2.37.0`, `2.38.0`, `2.39.0`, `2.40.0`, and `2.41.1`.
 
 Setup verifies both the version and the archive’s SHA-256 fingerprint. To check compatibility only, run `Install.bat -CheckOnly` or pass `-CheckOnly` to the EXE.
 
-Translations cover menus, settings, common interface messages, and parts of the Marketplace. Coverage varies by screen and build. The standalone Swarm panel may still display English.
+Translations cover menus, settings, common interface messages, and parts of the Marketplace. Coverage varies by screen and build.
 
 <details>
 <summary>Build the Windows installer from source</summary>

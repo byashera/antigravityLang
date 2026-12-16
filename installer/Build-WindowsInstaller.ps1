@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$expectedHash = 'e7c86eb750c65d77123a5fde2c3116840bf33287e82370bd63578023b4aa6e0c'
+$expectedHash = 'bf25328d10b091a1639442abd241473fdf1b341e4dd5b340e7209fd34145792f'
 $package = (Get-Item -LiteralPath $PackagePath).FullName
 if ((Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash -ine $expectedHash) {
     throw 'The package does not match the published antigravityLang v1.1.1 ZIP.'
