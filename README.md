@@ -1,25 +1,19 @@
 <div align="center">
 
-<img src="docs/project-banner.png" alt="antigravityLang · 22 interface languages for Antigravity Desktop">
+<img src="docs/project-banner.png" alt="AntigravityLang project banner" width="880">
 
 # antigravityLang
 
-**Antigravity Desktop, in your language.**
+**A Windows language patch for Antigravity Desktop.**
 
-**22 interface languages for Windows**
+22 interface languages · Offline installation · Restore from backup
 
-English · Türkçe · Deutsch · Español · Français · Português (Brasil) · Italiano · Nederlands<br>
-Polski · Українська · Русский · 日本語 · 한국어 · 简体中文 · 繁體中文<br>العربية · Bahasa Indonesia · Tiếng Việt · ไทย · हिन्दी · বাংলা · اردو
+[![Download Windows EXE](https://img.shields.io/badge/Download-Windows_EXE-1565E8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/byashera/antigravityLang/releases/download/v1.2.0/antigravityLang-v1.2.0-Setup.exe)
+[![Download Portable ZIP](https://img.shields.io/badge/Download-Portable_ZIP-334155?style=for-the-badge)](https://github.com/byashera/antigravityLang/releases/download/v1.2.0/antigravityLang-v1.2.0-Windows.zip)
 
-
-[![Download EXE](https://img.shields.io/badge/Download-EXE-1565E8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/byashera/antigravityLang/releases/download/v1.2.0/antigravityLang-v1.2.0-Setup.exe)
-[![Download ZIP](https://img.shields.io/badge/Download-ZIP-334155?style=for-the-badge)](https://github.com/byashera/antigravityLang/releases/download/v1.2.0/antigravityLang-v1.2.0-Windows.zip)
-
-[Setup guide](#-install-on-windows) &nbsp;·&nbsp; [Compatibility](#-supported-builds)
+[Install](#-quick-start) &nbsp;·&nbsp; [Languages](#-languages) &nbsp;·&nbsp; [Compatibility](#-compatibility) &nbsp;·&nbsp; [Latest release](https://github.com/byashera/antigravityLang/releases/latest)
 
 </div>
-
----
 
 ## 📸 Inside Antigravity
 
@@ -30,63 +24,56 @@ Polski · Українська · Русский · 日本語 · 한국어 · �
 <details>
 <summary><strong>More screenshots</strong></summary>
 
-<p><strong>Winter effects in dark mode</strong></p>
-<img src="docs/screenshots/winter-dark.png" alt="Seasonal effects around the composer and sidebar in dark mode" width="940">
-
-<p><strong>Winter effects in light mode</strong></p>
-<img src="docs/screenshots/winter-light.png" alt="Seasonal effects around the composer and sidebar in light mode" width="940">
-
-<p><strong>Windows installer</strong></p>
-<img src="docs/screenshots/installer-ready.png" alt="Windows installer ready to apply the language patch" width="740">
-
-<p><strong>Patch removed</strong></p>
-<img src="docs/screenshots/installer-patch-removed.png" alt="Windows installer confirming that the language patch was removed" width="740">
+<table>
+  <tr>
+    <th width="50%">Winter effects · Dark</th>
+    <th width="50%">Winter effects · Light</th>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/winter-dark.png"><img src="docs/screenshots/winter-dark.png" alt="Seasonal effects around the composer and sidebar in dark mode"></a></td>
+    <td><a href="docs/screenshots/winter-light.png"><img src="docs/screenshots/winter-light.png" alt="Seasonal effects around the composer and sidebar in light mode"></a></td>
+  </tr>
+  <tr>
+    <th>Windows installer</th>
+    <th>Patch removed</th>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/installer-ready.png"><img src="docs/screenshots/installer-ready.png" alt="Windows installer ready to apply the language patch"></a></td>
+    <td><a href="docs/screenshots/installer-patch-removed.png"><img src="docs/screenshots/installer-patch-removed.png" alt="Windows installer confirming that the language patch was removed"></a></td>
+  </tr>
+</table>
 
 </details>
 
-The installer and ZIP share a compressed patch format across all six supported Antigravity builds. Setup works offline and verifies the original and reconstructed archives before writing the patch.
+## 📦 Quick start
 
-## 📦 Install on Windows
+1. Quit Antigravity from the Windows system tray.
+2. Open the **Windows EXE** and select **Install patch**. If you downloaded the **portable ZIP**, extract it and run **Install.bat**.
+3. Reopen Antigravity and select a language in **Settings → General → Interface language**. The first launch after applying the patch starts in English.
 
-**Quit Antigravity from the Windows system tray** before installing or restoring.
+To restore the original interface, quit Antigravity and select **Remove patch** in the EXE or run **Remove.bat** from the extracted ZIP. Setup verifies the archive and saves the original under `%LOCALAPPDATA%\Antigravity Localization\backups`. The EXE is unsigned, so Windows may show an unknown-publisher warning.
 
-| Package | Apply the patch | Restore the original interface |
-| :--- | :--- | :--- |
-| **Graphical installer (.exe)** | Open the installer and select **Install patch**. | Reopen the installer and select **Remove patch**. |
-| **Portable package (.zip)** | Extract the ZIP, run `Install.bat`, and confirm. | Run `Remove.bat` from the extracted folder and confirm. |
+## 🌐 Languages
 
-Reopen Antigravity and choose a language under **Settings → General → Interface language**. The first launch after applying the patch starts in English.
+English · العربية · বাংলা · 简体中文 · 繁體中文 · Nederlands · Français · Deutsch · हिन्दी · Bahasa Indonesia · Italiano · 日本語 · 한국어 · Polski · Português (Brasil) · Русский · Español · ไทย · Türkçe · Українська · اردو · Tiếng Việt
 
-Setup saves and verifies the original archive before applying the patch. Backups are stored in `%LOCALAPPDATA%\Antigravity Localization\backups`. The v1.2.0 EXE is unsigned, so Windows may show an unknown-publisher warning.
+- **Language picker.** English stays at the top. The scrollable picker sorts the other languages by their English names.
+- **Localized search.** Settings and shortcut searches accept terms in the selected language. Model and command names keep their original spelling.
+- **Seasonal effects.** On 2.41.1, the existing **Seasonal touches** switch controls frost around the composer and sidebar. Reduced motion keeps the effects still.
 
-## 🌐 Language picker
+## 🧩 Compatibility
 
-The language menu shows up to five options at a time. Its scrollbar stays visible when the list overflows and follows the active theme. Use the scrollbar, mouse wheel, or keyboard to reach the remaining languages.
+| Antigravity Desktop on Windows | Interface languages |
+| --- | --- |
+| 2.38.0, 2.39.0, 2.40.0, 2.41.1 | 22 |
+| 2.36.0, 2.37.0 | 15 |
 
-Settings and shortcut searches accept terms in the selected language. The patch preserves model and command names.
-
-## ❄️ Winter touches
-
-On Antigravity 2.41.1, the existing **Seasonal touches** switch controls frost on the composer and sidebar accents. Reduced motion keeps both effects still.
-
-## 🐝 Swarm panel
-
-On Antigravity 2.41.1, the Swarm panel follows the selected interface language while it is open. Its empty-state title, instructions, and waiting status update immediately. The /swarm command keeps its original spelling.
-
-## 🧩 Supported builds
-
-**Windows** · Antigravity Desktop `2.36.0`, `2.37.0`, `2.38.0`, `2.39.0`, `2.40.0`, and `2.41.1`.
-
-The 22-language picker is bundled for 2.38.0 through 2.41.1. Antigravity 2.36.0 and 2.37.0 retain the 15-language picker.
-
-Setup verifies both the version and the archive’s SHA-256 fingerprint. To check compatibility only, run `Install.bat -CheckOnly` or pass `-CheckOnly` to the EXE.
-
-Translations cover menus, settings, common interface messages, and parts of the Marketplace. Coverage varies by screen and build.
+Setup checks both the version and the archive's SHA-256 fingerprint. For a compatibility check, pass `-CheckOnly` to the EXE or run `Install.bat -CheckOnly`. Translation coverage varies by screen and build.
 
 <details>
-<summary>Build the Windows installer from source</summary>
+<summary><strong>Build the Windows installer from source</strong></summary>
 
-The graphical launcher is in [`installer/`](installer). The EXE and BAT launchers use the scripts in [`portable/`](portable). On Windows, pass the published ZIP to the build script:
+The graphical launcher is in [installer/](installer). Both launchers use the scripts in [portable/](portable). On Windows, build the EXE from the published ZIP.
 
 ```powershell
 .\installer\Build-WindowsInstaller.ps1 -PackagePath .\antigravityLang-v1.2.0-Windows.zip -OutputPath .\antigravityLang-v1.2.0-Setup.exe
@@ -96,6 +83,4 @@ The graphical launcher is in [`installer/`](installer). The EXE and BAT launcher
 
 ## 📄 License
 
-This independent community patch modifies a local Antigravity Desktop installation. Review the [Antigravity Terms of Service](https://antigravity.google/terms/) before applying it.
-
-Project code is licensed under [MIT](LICENSE). DM Sans is licensed under the [SIL Open Font License](assets/fonts/DM-Sans-OFL.txt).
+AntigravityLang is an independent community patch. See the [Antigravity Terms of Service](https://antigravity.google/terms/) before applying it. Project code is licensed under [MIT](LICENSE). DM Sans is licensed under the [SIL Open Font License](assets/fonts/DM-Sans-OFL.txt).
