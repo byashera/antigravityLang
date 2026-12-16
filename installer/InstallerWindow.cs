@@ -106,7 +106,7 @@ internal sealed class InstallerWindow : Form
         card.Controls.Add(version);
         Controls.Add(card);
 
-        Controls.Add(TextLabel("Installer v1.1.0", 9F, Muted, false, 28, 298, 156, 24));
+        Controls.Add(TextLabel("Installer v1.1.1", 9F, Muted, false, 28, 298, 156, 24));
         check = ActionButton("Check again", new Rectangle(338, 280, 122, 44), false);
         install = ActionButton("Install patch", new Rectangle(472, 280, 140, 44), true);
         check.Click += async delegate { await RunOperation(SetupAction.Inspect); };
