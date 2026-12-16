@@ -14,14 +14,14 @@
 
 </div>
 
-## 📸 Inside Antigravity
+## Inside Antigravity
 
 <p align="center">
   <img src="docs/screenshots/language-picker.png" alt="Antigravity General settings with the interface language picker open" width="940">
 </p>
 
 <details>
-<summary><strong>More screenshots</strong></summary>
+<summary><strong>🖼️ More screenshots</strong></summary>
 
 <table>
   <tr>
@@ -58,11 +58,11 @@ English · العربية · বাংলা · 简体中文 · 繁體中文 · 
 
 - **Language picker.** English stays at the top. The scrollable picker sorts the other languages by their English names.
 - **Localized search.** Settings and shortcut searches accept terms in the selected language. Model and command names keep their original spelling.
-- **Seasonal effects.** On 2.41.1, the existing **Seasonal touches** switch controls frost around the composer and sidebar. Reduced motion keeps the effects still.
+- ❄️ **Seasonal effects.** On 2.41.1, the existing **Seasonal touches** switch controls frost around the composer and sidebar. Reduced motion keeps the effects still.
 
-## 🧩 Compatibility
+## Compatibility
 
-| Antigravity Desktop on Windows | Interface languages |
+| <img src="docs/icons/windows.svg" width="16" height="16" alt=""> Antigravity Desktop on Windows | Interface languages |
 | --- | --- |
 | 2.38.0, 2.39.0, 2.40.0, 2.41.1 | 22 |
 | 2.36.0, 2.37.0 | 15 |
