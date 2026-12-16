@@ -8,8 +8,7 @@
 
 22 interface languages · Offline installation · Restore from backup
 
-[![Download Windows EXE](https://img.shields.io/badge/Download-Windows_EXE-1565E8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/byashera/antigravityLang/releases/download/v1.2.0/antigravityLang-v1.2.0-Setup.exe)
-[![Download Portable ZIP](https://img.shields.io/badge/Download-Portable_ZIP-334155?style=for-the-badge)](https://github.com/byashera/antigravityLang/releases/download/v1.2.0/antigravityLang-v1.2.0-Windows.zip)
+<a href="https://github.com/byashera/antigravityLang/releases/download/v1.2.0/antigravityLang-v1.2.0-Setup.exe"><img src="docs/screenshots/release-v1.2.0-download-exe.png" alt="Download the Windows EXE installer" width="218" height="44"></a>&nbsp;<a href="https://github.com/byashera/antigravityLang/releases/download/v1.2.0/antigravityLang-v1.2.0-Windows.zip"><img src="docs/screenshots/release-v1.2.0-download-zip.png" alt="Download the portable ZIP" width="141" height="44"></a>
 
 [Install](#-quick-start) &nbsp;·&nbsp; [Languages](#-languages) &nbsp;·&nbsp; [Compatibility](#-compatibility) &nbsp;·&nbsp; [Latest release](https://github.com/byashera/antigravityLang/releases/latest)
 
