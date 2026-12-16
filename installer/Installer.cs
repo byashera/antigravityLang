@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -8,9 +9,9 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Antigravity Language Installer")]
 [assembly: AssemblyProduct("antigravityLang")]
 [assembly: AssemblyDescription("Install interface languages for Antigravity Desktop")]
-[assembly: AssemblyVersion("1.1.1.0")]
-[assembly: AssemblyFileVersion("1.1.1.0")]
-[assembly: AssemblyInformationalVersion("1.1.1")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyInformationalVersion("1.2.0")]
 
 internal enum SetupAction
 {
@@ -21,10 +22,6 @@ internal enum SetupAction
 
 internal static class Installer
 {
-    private const string ExtractPackage =
-        "$ErrorActionPreference = 'Stop'; " +
-        "Expand-Archive -LiteralPath $env:ANTIGRAVITY_LANG_ZIP -DestinationPath $env:ANTIGRAVITY_LANG_STAGE";
-
     [DllImport("kernel32.dll")]
     private static extern bool AttachConsole(int processId);
 
@@ -70,17 +67,8 @@ internal static class Installer
         Directory.CreateDirectory(stage);
         try
         {
-            string archive = Path.Combine(stage, "payload.zip");
             string files = Path.Combine(stage, "files");
-            WriteResource("package.zip", archive, FileMode.CreateNew);
-
-            ProcessStartInfo extract = StartInfo(powershell, "-NoLogo -NoProfile -NonInteractive -Command \"" + ExtractPackage + "\"");
-            extract.EnvironmentVariables["ANTIGRAVITY_LANG_ZIP"] = archive;
-            extract.EnvironmentVariables["ANTIGRAVITY_LANG_STAGE"] = files;
-            if (Run(extract, false, writeLine) != 0)
-            {
-                throw new InvalidOperationException("Could not extract the embedded setup package.");
-            }
+            ExtractPortableFiles(files, action);
 
             string script = Path.Combine(files, @"portable\setup.ps1");
             string arguments = "-NoLogo -NoProfile -ExecutionPolicy Bypass -File \"" + script + "\" -Action " + action;
@@ -103,14 +91,32 @@ internal static class Installer
         }
     }
 
-    private static void WriteResource(string name, string destination, FileMode mode)
+    private static void ExtractPortableFiles(string files, SetupAction action)
     {
-        using (Stream resource = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
+        using (Stream resource = Assembly.GetExecutingAssembly().GetManifestResourceStream("package.zip"))
         {
-            if (resource == null) throw new InvalidOperationException("Missing installer resource: " + name);
-            using (FileStream output = File.Open(destination, mode)) resource.CopyTo(output);
+            if (resource == null) throw new InvalidOperationException("The setup package is missing.");
+            using (var zip = new ZipArchive(resource, ZipArchiveMode.Read))
+            {
+                string root = Path.GetFullPath(files) + Path.DirectorySeparatorChar;
+                foreach (var entry in zip.Entries)
+                {
+                    string name = entry.FullName.Replace('\\', '/');
+                    if (!name.StartsWith("portable/", StringComparison.Ordinal) || name.EndsWith("/", StringComparison.Ordinal)) continue;
+                    if (action != SetupAction.Install && name.StartsWith("portable/patches/", StringComparison.Ordinal) &&
+                        !name.EndsWith(".json", StringComparison.Ordinal)) continue;
+                    string destination = Path.GetFullPath(Path.Combine(root, name));
+                    if (!destination.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("The setup package contains an invalid path.");
+                    Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                    using (var source = entry.Open())
+                    using (var target = File.Open(destination, FileMode.CreateNew))
+                        source.CopyTo(target);
+                }
+            }
         }
     }
+
 
     private static ProcessStartInfo StartInfo(string executable, string arguments)
     {

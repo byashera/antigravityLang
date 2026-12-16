@@ -6,10 +6,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$expectedHash = 'bf25328d10b091a1639442abd241473fdf1b341e4dd5b340e7209fd34145792f'
+$expectedHash = 'e87a70bc48040171d51a9a9920698795e6967032c9f9df23920cfb441d332c90'
 $package = (Get-Item -LiteralPath $PackagePath).FullName
 if ((Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash -ine $expectedHash) {
-    throw 'The package does not match the published antigravityLang v1.1.1 ZIP.'
+    throw 'The package does not match the published antigravityLang v1.2.0 ZIP.'
 }
 
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -35,7 +35,7 @@ try {
         "/resource:$icon,branding.ico"
         "/resource:$header,branding.png"
     )
-    & $compiler /nologo /warnaserror /optimize+ /target:winexe /platform:anycpu /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/out:$output" "/win32icon:$icon" "/win32manifest:$manifest" @resources $source $window
+    & $compiler /nologo /warnaserror /optimize+ /target:winexe /platform:anycpu /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.IO.Compression.dll "/out:$output" "/win32icon:$icon" "/win32manifest:$manifest" @resources $source $window
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $output -PathType Leaf)) {
         throw 'Installer compilation failed.'
     }

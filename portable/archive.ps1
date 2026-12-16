@@ -1,3 +1,5 @@
+$packedReader = Join-Path $PSScriptRoot 'packed-delta.ps1'
+if ([IO.File]::Exists($packedReader)) { . $packedReader }
 $ErrorActionPreference = 'Stop'
 
 function Get-LocalizationRelease([string]$Version) {
@@ -97,6 +99,11 @@ function Save-VerifiedArchive([string]$Source, [string]$Backup, [string]$Hash) {
 }
 
 function Expand-LocalizationArchive([string]$Archive, [string]$Destination, $Release) {
+    $recipe = Join-Path $PSScriptRoot "patches\$($Release.version).map"
+    if ([IO.File]::Exists($recipe)) {
+        Expand-PackedLocalizationArchive $Archive $Destination $Release $recipe
+        return
+    }
     $original = [IO.File]::ReadAllBytes($Archive)
     $patch = [IO.File]::OpenRead((Join-Path $PSScriptRoot "patches\$($Release.version).json.gz"))
     try {
