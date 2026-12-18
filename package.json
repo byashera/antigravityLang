@@ -1,0 +1,48 @@
+{
+  "name": "antigravity-localization",
+  "version": "1.2.1",
+  "description": "Windows için çok dilli Antigravity Desktop arayüz yaması",
+  "main": "desktop/desktop_patcher.js",
+  "scripts": {
+    "start": "node commands/cli.js",
+    "install-desktop": "node commands/cli.js install-desktop",
+    "restore": "node commands/cli.js restore-desktop",
+    "test": "node --test checks/*.test.js"
+  },
+  "keywords": [
+    "antigravity",
+    "turkish",
+    "turkish-language-pack",
+    "turkce",
+    "google-antigravity",
+    "gemini",
+    "ai-ide"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@electron/asar": "^4.3.4"
+  },
+  "files": [
+    "commands/",
+    "desktop/",
+    "locales/",
+    "assets/fonts/",
+    "assets/marketplace/desktop_plugin_readme_dictionary.json",
+    "assets/marketplace/desktop_plugin_inventory.json",
+    "Install.bat",
+    "Remove.bat",
+    "README.md",
+    "LICENSE",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "portable/",
+    "package-lock.json"
+  ],
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  },
+  "private": true
+}

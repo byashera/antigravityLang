@@ -8,7 +8,7 @@ const [source, dest] = process.argv.slice(2);
 if (!source || !dest || path.resolve(source) === path.resolve(dest)) throw new Error('Supply separate source and output folders');
 fs.mkdirSync(dest, {recursive:true});
 const versions = fs.readdirSync(source).filter(name => /^\d+\.\d+\.\d+\.json\.gz$/.test(name)).sort();
-if (!versions.length || versions.length > 6) throw new Error('This format supports one to six manifests per package');
+if (!versions.length || versions.length > 8) throw new Error('This format supports one to eight manifests per package');
 const blocks = new Map();
 const byVersion = [];
 for (const [index, name] of versions.entries()) {

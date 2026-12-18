@@ -6,9 +6,9 @@
 
 **A Windows language patch for Antigravity Desktop.**
 
-22 interface languages · Offline installation · Restore from backup
+22 interface languages · Automatic patch reapplication · Restore from backup
 
-<a href="https://github.com/byashera/antigravityLang/releases/download/v1.2.0/antigravityLang-v1.2.0-Setup.exe"><img src="docs/screenshots/release-v1.2.0-download-exe.png" alt="Download the Windows EXE installer" width="218" height="44"></a>&nbsp;<a href="https://github.com/byashera/antigravityLang/releases/download/v1.2.0/antigravityLang-v1.2.0-Windows.zip"><img src="docs/screenshots/release-v1.2.0-download-zip.png" alt="Download the portable ZIP" width="141" height="44"></a>
+<a href="https://github.com/byashera/antigravityLang/releases/download/v1.2.1/antigravityLang-v1.2.1-Setup.exe"><img src="docs/screenshots/release-v1.2.0-download-exe.png" alt="Download the Windows EXE installer" width="218" height="44"></a>&nbsp;<a href="https://github.com/byashera/antigravityLang/releases/download/v1.2.1/antigravityLang-v1.2.1-Windows.zip"><img src="docs/screenshots/release-v1.2.0-download-zip.png" alt="Download the portable ZIP" width="141" height="44"></a>
 
 [📦 Install](#-quick-start) &nbsp;·&nbsp; [🌐 Languages](#-languages) &nbsp;·&nbsp; [🧩 Compatibility](#compatibility) &nbsp;·&nbsp; [🏷️ Latest release](https://github.com/byashera/antigravityLang/releases/latest)
 
@@ -60,11 +60,21 @@ To restore the original interface, quit Antigravity and select **Remove patch** 
 - **Localized search.** Settings and shortcut searches accept terms in the selected language. Model and command names keep their original spelling.
 - ❄️ **Seasonal effects.** On 2.41.1, the existing **Seasonal touches** switch controls frost around the composer and sidebar. Reduced motion keeps the effects still.
 
+## 🔄 After an Antigravity update
+
+On Windows x64, v1.2.1 adds patch status beside the Antigravity update button on **2.41.3 and 2.42.0**. It checks the [signed compatibility list](compatibility.json) for the exact target version.
+
+- **Patch ready.** The verified patch is downloaded in advance and applied after Antigravity updates. Your interface language is kept. If Antigravity opens first, quit it completely and reopen it after a few seconds.
+- **Patch unavailable for this version.** You can still update. The original interface returns temporarily until you install a compatible patch.
+- **Compatibility could not be verified.** You can continue updating. Automatic reapplication requires a verified list and patch.
+
+The updater verifies the list signature, the downloaded delta and the replacement archive. It can reapply the patch for up to one hour after the update begins.
+
 ## Compatibility
 
 | <img src="docs/icons/windows.svg" width="16" height="16" alt=""> Antigravity Desktop on Windows | Interface languages |
 | --- | --- |
-| 2.38.0, 2.39.0, 2.40.0, 2.41.1 | 22 |
+| 2.38.0, 2.39.0, 2.40.0, 2.41.1, 2.41.3, 2.42.0 | 22 |
 | 2.36.0, 2.37.0 | 15 |
 
 Setup checks both the version and the archive's SHA-256 fingerprint. For a compatibility check, pass `-CheckOnly` to the EXE or run `Install.bat -CheckOnly`. Translation coverage varies by screen and build.
@@ -75,7 +85,7 @@ Setup checks both the version and the archive's SHA-256 fingerprint. For a compa
 The graphical launcher is in [installer/](installer). Both launchers use the scripts in [portable/](portable). On Windows, build the EXE from the published ZIP.
 
 ```powershell
-.\installer\Build-WindowsInstaller.ps1 -PackagePath .\antigravityLang-v1.2.0-Windows.zip -OutputPath .\antigravityLang-v1.2.0-Setup.exe
+.\installer\Build-WindowsInstaller.ps1 -PackagePath .\antigravityLang-v1.2.1-Windows.zip -OutputPath .\antigravityLang-v1.2.1-Setup.exe
 ```
 
 </details>
