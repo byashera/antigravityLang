@@ -6,12 +6,14 @@ const { translateDynamic } = require('./desktop_dynamic');
 const { rewriteArchive, restoreArchive } = require('./desktop_archive');
 const { localeCatalogs, languageCodes } = require('./desktop_language');
 const { updaterBootstrap, installPatchUpdateStatus } = require('./update_compatibility');
+const { createSupplementalTranslator } = require('./supplemental_locale');
 const legacyLocalePrefix = ['antigravity', 'tr'].join('-');
 
-const VERIFIED_DESKTOP_VERSIONS = Object.freeze(['2.36.0', '2.37.0', '2.38.0', '2.39.0', '2.40.0', '2.41.1', '2.41.3', '2.42.0']);
-const HTTP_HUB_VERSIONS = new Set(['2.40.0', '2.41.1', '2.41.3', '2.42.0']);
+const VERIFIED_DESKTOP_VERSIONS = Object.freeze(['2.36.0', '2.37.0', '2.38.0', '2.39.0', '2.40.0', '2.41.1', '2.41.3', '2.42.0', '2.43.0']);
+const HTTP_HUB_VERSIONS = new Set(['2.40.0', '2.41.1', '2.41.3', '2.42.0', '2.43.0']);
 const LANGUAGE_PICKER_VERSIONS = new Set(['2.38.0', '2.39.0', ...HTTP_HUB_VERSIONS]);
-const PATCH_UPDATE_VERSIONS = new Set(['2.41.3', '2.42.0']);
+const PATCH_UPDATE_VERSIONS = new Set(['2.41.3', '2.42.0', '2.43.0']);
+const NATIVE_CATALOG_VERSIONS = new Set(['2.42.0', '2.43.0']);
 const SUPPORTED_VERSIONS = [
   '2.17.0', '2.18.1', '2.19.1', '2.21.1', '2.22.0', '2.23.0', '2.23.1',
   '2.24.0', '2.25.0', '2.26.0', '2.27.0', '2.28.0', '2.28.1', '2.28.2',
@@ -472,6 +474,8 @@ function transformDesktopSources(input, version, reviewedLabels = {}, pluginLabe
   const currentCatalog = () => nativeView?.language === activeLanguage ? nativeView.labels
     : activeLanguage === 'tr' ? dictionary : localeCatalogs[activeLanguage] || {};
   const localize = text => Object.hasOwn(currentCatalog(), text) ? currentCatalog()[text] : text;
+  const supplemental = (${createSupplementalTranslator.toString()})(
+    ${JSON.stringify(version === '2.43.0' ? require('../locales/desktop/updates-2.43.json') : [])}, currentCatalog);
   function translateAccountOrSubagent(text) {
     const match = /^(Account this MCP server uses:|Open Subagent:)(\\s+.+)$/.exec(text);
     return match ? localize(match[1]) + match[2] : text;
@@ -485,6 +489,8 @@ function transformDesktopSources(input, version, reviewedLabels = {}, pluginLabe
     }
     const scoped = translateAccountOrSubagent(text);
     if (scoped !== text) return scoped;
+    const revised = supplemental(text);
+    if (revised !== text) return revised;
     const localized = translateLocaleDynamic(text, activeLanguage, currentCatalog());
     return localized === text && activeLanguage === 'tr' ? translateDynamic(text) : localized;
   }
@@ -651,6 +657,18 @@ function transformDesktopSources(input, version, reviewedLabels = {}, pluginLabe
     const trimmed = val.trim();
     if (!trimmed) return;
     if (activeLanguage === 'en') return;
+    const more = /^Show ([\\d,]+) more(?:\\.{3}|…)?$/i.exec(trimmed);
+    if (more && parent.closest('[data-testid="fast-pick-viewport"]')) {
+      const prompt = parent.closest('[data-testid="fast-pick-viewport"]').querySelector('[data-testid="fastpick-input"]')?.placeholder;
+      const filePicker = ['Search for files in the project...', 'Search files...'].some(text => prompt === text || prompt === localize(text));
+      const quantity = Number(more[1].replaceAll(',', ''));
+      const plural = new Intl.PluralRules(activeLanguage).select(quantity);
+      const label = textDictionary['Show {count} more files#' + plural] || textDictionary['Show {count} more files'];
+      if (filePicker && label) {
+        setTranslatedText(node, val.replace(trimmed, () => label.replace('{count}', quantity.toLocaleString(activeLanguage))));
+        return;
+      }
+    }
     const offline = /^(.*[·•]\\s*)Offline$/.exec(trimmed);
     if (offline) {
       const result = offline[1] + localize('Offline');
@@ -938,9 +956,17 @@ function transformDesktopSources(input, version, reviewedLabels = {}, pluginLabe
     const options = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'data-placeholder', 'aria-placeholder'] };
     const observedRoot = document.documentElement || document.body;
     if (!observedRoot) return;
+    const nativeSettings = ${version === '2.43.0'} && location.protocol === ${JSON.stringify(hubProtocol)} &&
+      ['127.0.0.1', 'localhost'].includes(location.hostname);
+    let nativeOwnsLocale = false;
+    const resolveSearch = ${require('./settings_search').resolveSettingsQuery.toString()};
     const refreshSettingsSearch = document.body ? (
       ${require('./settings_search').installSettingsSearch.toString()}
-    )(currentCatalog, ${require('./settings_search').resolveSettingsQuery.toString()}, localize) : () => {};
+    )(currentCatalog, (query, catalog) => {
+      if (nativeOwnsLocale) return query;
+      const resolved = resolveSearch(query, catalog);
+      return nativeSettings && /^(?:interface|patch) language$/i.test(resolved) ? 'Language' : resolved;
+    }, localize, () => nativeOwnsLocale) : () => {};
     const observer = new MutationObserver((mutations) => {
       observer.disconnect();
       try {
@@ -966,12 +992,24 @@ function transformDesktopSources(input, version, reviewedLabels = {}, pluginLabe
       } finally { observer.observe(observedRoot, options); }
     });
     const originalDirection = document.documentElement.getAttribute('dir');
+    const originalBodyDirection = document.body?.getAttribute('dir');
+    const originalBodyLanguage = document.body?.getAttribute('lang');
     const applyLanguage = (language, reloadNative = true) => {
       activeLanguage = languageCodes.includes(language) ? language : ${JSON.stringify(languageFile ? 'en' : 'tr')};
-      document.documentElement.lang = activeLanguage;
-      if (activeLanguage === 'ar' || activeLanguage === 'ur') document.documentElement.dir = 'rtl';
-      else if (originalDirection === null) document.documentElement.removeAttribute('dir');
-      else document.documentElement.dir = originalDirection;
+      const rtl = activeLanguage === 'ar' || activeLanguage === 'ur';
+      if (nativeSettings && document.body) {
+        const direction = !nativeOwnsLocale && rtl ? 'rtl' : originalBodyDirection;
+        const bodyLanguage = nativeOwnsLocale ? originalBodyLanguage : activeLanguage;
+        if (direction) document.body.dir = direction;
+        else document.body.removeAttribute('dir');
+        if (bodyLanguage) document.body.lang = bodyLanguage;
+        else document.body.removeAttribute('lang');
+      } else {
+        document.documentElement.lang = activeLanguage;
+        if (rtl) document.documentElement.dir = 'rtl';
+        else if (originalDirection === null) document.documentElement.removeAttribute('dir');
+        else document.documentElement.dir = originalDirection;
+      }
       observer.disconnect();
       try {
         if (document.body) {
@@ -1010,21 +1048,57 @@ function transformDesktopSources(input, version, reviewedLabels = {}, pluginLabe
     let interfaceLanguage;
     try { interfaceLanguage = requestLanguage(); } catch {}
     const localHub = location.protocol === ${JSON.stringify(hubProtocol)} && ['127.0.0.1', 'localhost'].includes(location.hostname);
-    const useNativeCatalog = localHub && ${JSON.stringify(version === '2.42.0')};
+    const useNativeCatalog = localHub && ${NATIVE_CATALOG_VERSIONS.has(version)};
     const loadNative = (${require('./desktop_language').createNativeCatalogLoader.toString()})();
-    applyLanguage(interfaceLanguage?.active);
+    const readNativeLocale = () => {
+      const code = document.documentElement.lang.toLowerCase();
+      if (/^zh-(?:hans|cn|sg)/.test(code)) return 'zh-Hans';
+      if (/^zh-(?:hant|tw|hk)/.test(code)) return 'zh-Hant';
+      if (code === 'pt-br') return 'pt-BR';
+      if (code === 'es-419') return 'es-419';
+      return code.split('-')[0] || 'en';
+    };
+    let nativeLocale = nativeSettings ? readNativeLocale() : 'en';
+    nativeOwnsLocale = nativeLocale !== 'en';
+    if (nativeOwnsLocale) {
+      applyLanguage(nativeLocale);
+      try { requestLanguage({nativeLanguage:activeLanguage}); } catch {}
+    } else {
+      applyLanguage(nativeSettings ? interfaceLanguage?.preferred : interfaceLanguage?.active);
+    }
     if (localHub && ${languageFile === ':portable:' && PATCH_UPDATE_VERSIONS.has(version)}) {
       (${installPatchUpdateStatus.toString()})(electron_1.ipcRenderer, localize);
     }
-    if (localHub && ${JSON.stringify(['2.41.1', '2.41.3', '2.42.0'].includes(version))}) {
-      (${require('./winter').installWinterTouches.toString()})();
+    if (localHub && ${['2.41.1', '2.41.3', '2.42.0', '2.43.0'].includes(version)}) {
+      (${require('./winter').installWinterTouches.toString()})({
+        iceTextures: ${JSON.stringify(version === '2.43.0'
+          ? Object.fromEntries(['start','end'].map(side => [side, 'data:image/png;base64,' +
+            fs.readFileSync(path.join(__dirname, '..', 'assets', 'winter', 'hoarfrost-' + side + '.png')).toString('base64')]))
+          : null)}
+      });
     }
     const syncSelector = localHub
-      ? (${require('./desktop_language').installLanguageSelector.toString()})(interfaceLanguage, value => {
+      ? (${require('./desktop_language').installLanguageSelector.toString()})({...interfaceLanguage, nativeOwnsLocale}, value => {
           const result = requestLanguage(value);
           if (result?.active === value) applyLanguage(result.active);
-          return result;
-        }, languageCodes, localeCatalogs, ${JSON.stringify(version === '2.42.0')}) : null;
+          return result && {...result, nativeOwnsLocale};
+        }, languageCodes, localeCatalogs, ${NATIVE_CATALOG_VERSIONS.has(version)}, nativeSettings) : null;
+    if (nativeSettings) {
+      const nativeObserver = new MutationObserver(() => {
+        const selected = readNativeLocale();
+        if (selected === nativeLocale) return;
+        nativeLocale = selected;
+        nativeOwnsLocale = selected !== 'en';
+        let preference;
+        try { preference = requestLanguage()?.preferred; } catch {}
+        preference ||= interfaceLanguage?.preferred || 'en';
+        applyLanguage(nativeOwnsLocale ? selected : preference);
+        try { requestLanguage({nativeLanguage:activeLanguage}); } catch {}
+        syncSelector?.({active:activeLanguage, preferred:preference, nativeOwnsLocale});
+      });
+      nativeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+      window.addEventListener('pagehide', () => nativeObserver.disconnect(), {once:true});
+    }
     let syncFont;
     if (localHub) {
       try {
@@ -1036,8 +1110,8 @@ function transformDesktopSources(input, version, reviewedLabels = {}, pluginLabe
     }
     electron_1.ipcRenderer.on(channel, (_event, state) => {
       if (!languageCodes.includes(state.active)) return;
-      if (state.active !== activeLanguage) applyLanguage(state.active);
-      syncSelector?.(state);
+      if (!nativeOwnsLocale && state.active !== activeLanguage) applyLanguage(state.active);
+      syncSelector?.({...state, active:activeLanguage, nativeOwnsLocale});
       try { syncFont?.(state); } catch {}
     });` : `applyLanguage('tr');`}
     window.addEventListener('pagehide', () => observer.disconnect(), { once: true });

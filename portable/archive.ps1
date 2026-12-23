@@ -196,7 +196,7 @@ function Invoke-LocalizationArchive([string]$Archive, [string]$Version, [string]
         if ((Get-ArchiveHash $Archive) -cne $current) { throw 'The installed archive changed during verification. Try again.' }
         if ($OnStage) { & $OnStage 'Replacing the Antigravity archive.' }
         [IO.File]::Replace($staged, $Archive, $replacementBackup)
-        if (-not $Restore -and $LanguageFile) {
+        if (-not $Restore -and $LanguageFile -and -not [IO.File]::Exists($LanguageFile)) {
             try { Initialize-LocalizationLanguage $LanguageFile }
             catch {
                 [IO.File]::Replace($replacementBackup, $Archive, $staged)

@@ -1,6 +1,6 @@
 {
   "name": "antigravity-localization",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Windows için çok dilli Antigravity Desktop arayüz yaması",
   "main": "desktop/desktop_patcher.js",
   "scripts": {

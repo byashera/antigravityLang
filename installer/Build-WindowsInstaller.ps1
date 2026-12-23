@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$expectedHash = '350d30b162a946841e0014b984b9b7b482e621c150b72de8f4193d39b35d698e'
+$expectedHash = '3e78f6e55a3f03744697a5095dada5ee545f73dee67511e6a92fce93e306be3f'
 $package = (Get-Item -LiteralPath $PackagePath).FullName
 if ((Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash -ine $expectedHash) {
     throw 'The ZIP does not match this installer build.'

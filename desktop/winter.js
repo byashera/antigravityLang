@@ -1,401 +1,411 @@
 'use strict';
 
-// Antigravity owns the seasonal preference. Its overlay mounts and unmounts with that preference.
-function installWinterTouches({previewDate} = {}) {
+function installWinterTouches({previewDate, iceTextures} = {}) {
   const overlaySelector = '[data-testid="holiday-snow-overlay"]';
-  const decoration = 'antigravity-winter-decoration';
-  const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? {matches:false};
+  const switchSelector = '[data-testid="seasonal-touches-setting-row"] [role="switch"]';
+  const headerSelector = '[data-testid="project-header"]';
+  const selectedSelector = '[data-testid="conversation-row-sidebar"][data-selected="true"]';
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? {matches:false};
+  const sidebarSelector = '[data-testid="conversation-list-sidebar"]';
+  const structure = [overlaySelector, switchSelector, headerSelector, selectedSelector, sidebarSelector].join(',');
+  const date = previewDate ?? new Date();
+  const holidays = (date.getMonth() === 11 && date.getDate() >= 24) || (date.getMonth() === 0 && date.getDate() === 1);
   const style = document.createElement('style');
   style.textContent = `
-    [data-testid="holiday-snow-overlay"]:has(> .antigravity-winter-decoration) > canvas { visibility: hidden }
-    .antigravity-winter-decoration {
-      --snow-top: light-dark(#ffffff, #edf9ff);
-      --snow-base: light-dark(#b4d4e6, #6091b1);
-      --snow-shadow: light-dark(#4f789245, #101d37ab);
-      --flake: light-dark(#6699ba, #d2efff);
-      position: absolute; inset: -8px 0 auto; height: 24px; pointer-events: none;
+    [data-agy-winter] {
+      --winter-pearl: light-dark(#fffefa, #eafcff);
+      --winter-ice: light-dark(#8cabbc, #83ccf7);
+      --winter-edge: light-dark(#91a9b954, #6dc4f599);
+      --winter-halo: light-dark(#9bb8c431, #4dacdf4a);
+      --winter-glisten: light-dark(#e7f6ff, #b3e8ff);
+      --winter-dust: light-dark(#7198ad, #a6daf4);
+      --winter-shade: light-dark(#607e995c, #62bef28a);
+      --winter-sparkle: light-dark(#fefeff, #d0efff);
     }
-    .antigravity-winter-decoration .winter-bank {
-      position: absolute; inset: 0 11px auto; width: calc(100% - 22px); height: 19px;
-      overflow: visible; filter: drop-shadow(0 2px 2px var(--snow-shadow));
+    [data-agy-winter] [data-testid="holiday-snow-overlay"][data-agy-winter-source] {display:contents}
+    [data-agy-winter] [data-agy-winter-source] > canvas,
+    [data-agy-winter] [data-agy-winter-source] [data-testid="holiday-snow-ridge-hit"] {display:none}
+    [data-agy-winter-composer] [data-testid="holiday-frost-dismiss-button"] {
+      top:-19px!important; right:0!important;
     }
-    .antigravity-winter-decoration .winter-field {
-      position: absolute; inset: auto 0 6px; height: 108px; overflow: hidden;
-      mask-image: linear-gradient(transparent, #000 23%, #000 83%, transparent);
+    [data-agy-winter-composer]:hover [data-testid="holiday-frost-dismiss-button"] {
+      opacity:1; pointer-events:auto;
     }
-    .antigravity-winter-decoration .winter-drift {
-      position: absolute; top: -9px; left: var(--x); width: var(--size); height: var(--size);
-      border-radius: 50%; background: var(--flake);
-      animation: agy-winter-fall var(--duration) linear var(--delay) infinite;
+    .agy-winter-frost {
+      position:absolute; pointer-events:none; z-index:2; inset:-4px 0 auto;
+      height:34px; border-radius:24px 24px 0 0;
     }
-    .antigravity-winter-decoration .winter-crystal {
-      position: absolute; top: var(--top); left: var(--x); width: var(--size); height: var(--size);
-      color: var(--flake); opacity: .72; filter:none;
+    .agy-winter-frost::before {
+      content:""; position:absolute; inset:3px 0 0;
+      border-radius:inherit; border-top:1px solid var(--winter-edge);
+      background:
+        radial-gradient(ellipse 104px 23px at 4% 0%,var(--winter-halo),transparent),
+        radial-gradient(ellipse 116px 26px at 96% 0%,var(--winter-halo),transparent);
     }
-    .antigravity-winter-decoration .winter-lamp {
-      position: absolute; top: 13px; left: var(--x); width: 4px; height: 5px;
-      border-radius: 50%; background: light-dark(#c08227, #ffcb78);
-      box-shadow: 0 0 7px 2px light-dark(#d8963d63, #ffc46575);
-      animation: agy-winter-lamp 480ms ease-out var(--delay) both;
+    .agy-winter-frost::after {
+      content:""; position:absolute; pointer-events:none; inset:3px 12px auto; height:3px;
+      opacity:.23;
+      background:linear-gradient(90deg,transparent,var(--winter-glisten) 12%,var(--winter-pearl) 49%,var(--winter-glisten) 88%,transparent);
+      transition:opacity 220ms ease-out;
     }
-    .antigravity-winter-decoration .winter-burst {
-      position: absolute; top: 3px; left: var(--x); border-radius: 50%;
-      width: var(--size); height: var(--size); background: var(--flake);
-      animation: agy-snow-scatter 420ms cubic-bezier(.22, 1, .36, 1) var(--delay) both;
+    [data-agy-winter-composer]:focus-within .agy-winter-frost::after {opacity:.88}
+    .agy-winter-ice {
+      position:absolute; display:block; pointer-events:none; bottom:calc(100% - 6px);
+      background-repeat:no-repeat; background-position:bottom; background-size:100% 100%;
+      opacity:.85;
     }
-    @keyframes agy-winter-fall {
-      0% { opacity: 0; transform: translate(0, 0) }
-      22% { opacity: var(--strength) }
-      82% { opacity: var(--strength) }
-      100% { opacity: 0; transform: translate(var(--travel), 112px) }
+    .agy-winter-ice-start {
+      left:-9px; width:clamp(85px,19%,178px); height:35px;
+      background-image:var(--winter-texture-start);
+      mask-image:linear-gradient(to right,#000 0 71%,transparent 100%);
     }
-    @keyframes agy-winter-lamp { from { opacity: .12 } to { opacity: 1 } }
-    @keyframes agy-snow-scatter {
-      0% { opacity: 0; transform: translate(0, 0) }
-      16% { opacity: .9 }
-      100% { opacity: 0; transform: translate(var(--travel), var(--rise)) }
+    .agy-winter-ice-end {
+      right:-10px; width:clamp(109px,22%,205px); height:68px;
+      background-image:var(--winter-texture-end);
+      mask-image:linear-gradient(to left,#000 0 74%,transparent 100%);
     }
-    @media (prefers-reduced-motion: reduce) {
-      .antigravity-winter-decoration .winter-field,
-      .antigravity-winter-decoration .winter-burst { display: none }
-      .antigravity-winter-decoration .winter-lamp { animation: none }
+    .agy-winter-snowcap {
+      position:absolute; inset:-6px 8px auto; height:16px;
+      filter:drop-shadow(0 2px 2px var(--winter-shade));
     }
-  `;
-  style.textContent += `
-    .antigravity-winter-decoration {
-      --ice-core: light-dark(#789fb4, #96ddff);
-      --ice-glow: light-dark(#b4d1de7a, #37baffab);
-      inset: -7px 0 auto;
-      isolation: isolate;
+    .agy-winter-snowcap svg {display:block;width:100%;height:100%;overflow:visible}
+    .agy-winter-air {
+      position:absolute; inset:auto 1% 100%; height:99px; opacity:.70;
+      background:
+        radial-gradient(circle at 4% 73%,var(--winter-dust) 0 1px,transparent 2px),
+        radial-gradient(circle at 8% 24%,var(--winter-dust) 0 1px,transparent 2.1px),
+        radial-gradient(circle at 13% 93%,var(--winter-dust) 0 1.8px,transparent 3px),
+        radial-gradient(circle at 18% 52%,var(--winter-dust) 0 1.3px,transparent 2.5px),
+        radial-gradient(circle at 25% 16%,var(--winter-dust) 0 .7px,transparent 1.6px),
+        radial-gradient(circle at 29% 73%,var(--winter-dust) 0 1.2px,transparent 2.2px),
+        radial-gradient(circle at 35% 34%,var(--winter-dust) 0 1px,transparent 2.1px),
+        radial-gradient(circle at 38% 88%,var(--winter-dust) 0 1px,transparent 2px),
+        radial-gradient(circle at 44% 66%,var(--winter-dust) 0 1.2px,transparent 2.4px),
+        radial-gradient(circle at 52% 26%,var(--winter-dust) 0 1.6px,transparent 2.7px),
+        radial-gradient(circle at 57% 82%,var(--winter-dust) 0 1px,transparent 2px),
+        radial-gradient(circle at 64% 55%,var(--winter-dust) 0 1.2px,transparent 2.2px),
+        radial-gradient(circle at 70% 18%,var(--winter-dust) 0 1px,transparent 2px),
+        radial-gradient(circle at 75% 77%,var(--winter-dust) 0 1.5px,transparent 2.6px),
+        radial-gradient(circle at 80% 40%,var(--winter-dust) 0 1px,transparent 2.1px),
+        radial-gradient(circle at 85% 90%,var(--winter-dust) 0 1.6px,transparent 2.8px),
+        radial-gradient(circle at 91% 26%,var(--winter-dust) 0 1.2px,transparent 2.4px),
+        radial-gradient(circle at 97% 62%,var(--winter-dust) 0 1.1px,transparent 2.2px);
     }
-    .antigravity-winter-decoration .winter-bank {
-      inset: 0 19px auto; width: calc(100% - 38px); height: 15px;
-      filter: drop-shadow(0 1px 1px var(--snow-shadow));
+    .agy-winter-crystal {
+      position:absolute; inset:var(--top) auto auto var(--offset); width:var(--size); height:var(--size);
+      opacity:var(--frost-opacity,.8); color:var(--winter-ice);
+      rotate:var(--angle,0deg); filter:drop-shadow(0 0 3px var(--winter-shade));
     }
-    .antigravity-winter-decoration .winter-rim {
-      position:absolute; inset: 7px 0 auto; height: 33px;
-      border-radius: 20px 20px 0 0;
-      background: linear-gradient(to bottom, var(--snow-base), transparent 9px);
-      opacity: .38;
-      mask-image: linear-gradient(to bottom,#000,transparent);
+    .agy-winter-crystal svg {display:block;width:100%;height:100%;overflow:visible}
+    .agy-winter-snow-lights {
+      position:absolute; inset:1px 12% auto; height:3px; opacity:.67;
+      background:
+        radial-gradient(circle at 9% 50%,#fff0b2 0 1px,transparent 2px),
+        radial-gradient(circle at 23% 50%,#a8dee8 0 1px,transparent 2px),
+        radial-gradient(circle at 41% 50%,#ffe1c8 0 1px,transparent 2px),
+        radial-gradient(circle at 59% 50%,#b9e8ef 0 1px,transparent 2px),
+        radial-gradient(circle at 75% 50%,#fff0b2 0 1px,transparent 2px),
+        radial-gradient(circle at 93% 50%,#b9e8ef 0 1px,transparent 2px);
     }
-    .antigravity-winter-decoration .winter-corner {
-      position:absolute; top:7px; width: 26%; height: 45px;
-      background: radial-gradient(ellipse at top left,var(--ice-glow),transparent 66%);
-      border-top: 1px solid var(--ice-core); border-left: 1px solid var(--ice-core);
-      border-radius: 21px 2px 0 0;
-      mask-image: linear-gradient(115deg,#000,transparent 72%);
-      animation: agy-ice-breathe 5.8s ease-in-out infinite alternate;
+    .agy-winter-frost:has(>.agy-winter-event) .agy-winter-air {animation:agy-winter-settle 1520ms ease-out both}
+    .agy-winter-frost:has(>.agy-winter-event) .agy-winter-crystal {animation:agy-winter-breathe 750ms ease-in-out 2}
+    .agy-winter-frost:has(>.agy-winter-event) .agy-winter-ice {animation:agy-frost-reflection 1280ms ease-in-out both}
+    .agy-winter-frost:has(>.agy-winter-event) .agy-winter-crystal:nth-child(2n) {animation-delay:110ms}
+    @keyframes agy-winter-settle {
+      0%,100% {transform:translate(0,0);opacity:.70}
+      40% {transform:translate(6px,-8px);opacity:.97}
     }
-    .antigravity-winter-decoration .winter-corner-start { left: 0 }
-    .antigravity-winter-decoration .winter-corner-end { right: 0; transform:scaleX(-1); animation-delay:-2.8s }
-    .antigravity-winter-decoration .winter-crystal {
-      color:var(--ice-core);
-      filter:none;
-      animation: agy-ice-breathe 4.8s ease-in-out infinite alternate;
+    @keyframes agy-winter-breathe {
+      0%,100% {opacity:var(--frost-opacity,.8)}
+      45% {opacity:1}
     }
-    .antigravity-winter-decoration .winter-crystal:nth-of-type(2n) { animation-delay:-2.2s }
-    .antigravity-winter-decoration .winter-crystal:nth-of-type(3n) { animation-delay:-3.8s }
-    .antigravity-winter-decoration .winter-field { height:128px }
-    .antigravity-winter-decoration .winter-glint {
-      position:absolute; top:5px; left:3%; width:19%; height:3px; border-radius:100%;
-      background:linear-gradient(90deg,transparent,var(--ice-core),transparent);
-      box-shadow: 0 0 8px var(--ice-glow);
-      animation: agy-ice-sweep 650ms cubic-bezier(.22,1,.36,1) both;
+    @keyframes agy-frost-reflection {0%,100% {opacity:.85} 45% {opacity:1}}
+    .agy-winter-runner {
+      position:absolute; top:1px; left:1%; width:16%; height:5px;
+      background:linear-gradient(90deg,transparent,var(--winter-glisten) 47%,var(--winter-pearl) 71%,transparent);
+      border-radius:50%; box-shadow:0 1px 6px var(--winter-halo);
+      animation:agy-winter-ray 610ms cubic-bezier(.22,.65,.32,1) both;
     }
-    @keyframes agy-ice-breathe { from {opacity:.45} to {opacity:.98} }
-    @keyframes agy-ice-sweep {
-      0% { opacity:0; transform:translateX(0) }
-      22% { opacity:1 }
-      100% { opacity:0; transform:translateX(390%) }
+    .agy-winter-spark {
+      position:absolute; top:0; right:6px; width:var(--size); height:var(--size); border-radius:50%;
+      background:var(--winter-ice); box-shadow:0 0 3px var(--winter-glisten);
+      animation:agy-winter-split 350ms ease-out var(--delay) both;
     }
-    [data-antigravity-winter-sidebar-host="static"] { position:relative }
-    .antigravity-winter-sidebar {
-      position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden;
-      --side-ice:light-dark(#4288b4, #71bce8);
-      --side-glow:light-dark(#74b1d365, #219ce88c);
+    @keyframes agy-winter-ray {
+      0% {opacity:0;translate:0 0}
+      20% {opacity:.94}
+      82% {opacity:1}
+      100% {opacity:0;translate:520% 0}
     }
-    .antigravity-winter-sidebar .winter-rail {
-      position:absolute; inset-block:0; inset-inline-end:0; width:12px;
-      background:linear-gradient(to left,var(--side-glow),transparent);
-      mask-image:linear-gradient(180deg,transparent 1%,#000 18%,#000 83%,transparent 99%);
-      animation: agy-ice-breathe 7s ease-in-out infinite alternate;
+    @keyframes agy-winter-split {
+      0% {opacity:0;transform:scale(.5)}
+      26% {opacity:.93}
+      100% {opacity:0;transform:translate(var(--x),var(--y)) scale(.5)}
     }
-    [dir="rtl"] .antigravity-winter-sidebar .winter-rail { transform:scaleX(-1) }
-    [data-antigravity-winter-sidebar-host] [data-testid="new-conversation-button"] {
-      box-shadow: inset 0 1px light-dark(#9ec0d6aa,#6acfff90), inset 0 9px 18px -13px light-dark(#5aabdfe6,#329dd9d0);
+    [data-agy-winter] [data-testid="project-header-icon"] {position:relative}
+    [data-agy-winter-sidebar="static"] {position:relative}
+    [data-agy-winter-sidebar]::after {
+      content:""; pointer-events:none; position:absolute; inset:4px 0 10px auto; width:6px;
+      background:
+        radial-gradient(circle at 50% 15%,var(--winter-dust) 0 1px,transparent 2px),
+        radial-gradient(circle at 57% 37%,var(--winter-dust) 0 1px,transparent 2px),
+        radial-gradient(circle at 55% 68%,var(--winter-dust) 0 1px,transparent 2px),
+        radial-gradient(circle at 43% 88%,var(--winter-dust) 0 1px,transparent 2px),
+        linear-gradient(180deg,transparent,var(--winter-halo) 30%,var(--winter-edge) 61%,transparent) right/2px 100% no-repeat;
+      opacity:.8;
     }
-    .antigravity-winter-sidebar .winter-sidebar-flake {
-      position:absolute; inset-inline-end:var(--x); top:var(--top); width:var(--size); height:var(--size);
-      border-radius:50%; background:var(--side-ice);
-      animation: agy-sidebar-drift var(--duration) linear var(--delay) infinite;
-    }
-    @keyframes agy-sidebar-drift {
-      0% { opacity:0; transform:translateY(-25px) }
-      25%, 65% { opacity:.64 }
-      100% { opacity:0; transform:translateY(81px) }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .antigravity-winter-decoration .winter-corner,.antigravity-winter-decoration .winter-crystal,
-      .antigravity-winter-sidebar .winter-rail { animation:none }
-      .antigravity-winter-decoration .winter-glint,.antigravity-winter-sidebar .winter-sidebar-flake {display:none}
-    }
-  `;
-
-  style.textContent += `
-    .antigravity-winter-decoration .winter-crystal {
-      isolation:isolate;
-      animation:agy-crystal-breathe 5.6s ease-in-out infinite;
-    }
-    .antigravity-winter-decoration .winter-crystal::before {
-      content:""; position:absolute; inset:-30%; z-index:-1; border-radius:50%;
-      background:radial-gradient(ellipse,var(--ice-glow),transparent 67%);
-      opacity:.72;
-    }
-    .antigravity-winter-decoration .winter-glint { height:4px; box-shadow:0 0 9px 1px var(--ice-glow) }
-    @keyframes agy-crystal-breathe { 0%,100% {opacity:.62} 48% {opacity:1} }
-
-    [data-antigravity-winter-sidebar-host] [data-testid="project-header-icon"] {
-      position:relative; isolation:isolate;
-    }
-    [data-antigravity-winter-sidebar-host] [data-testid="project-header-icon"]::before {
-      content:""; pointer-events:none; position:absolute; top:20%; left:50%;
-      transform:translateX(-50%); width:13px; height:5px;
-      border-radius:63% 43% 48% 25% / 90% 80% 42% 34%;
-      background:linear-gradient(#fff,light-dark(#9fc6df,#80b9dd));
-      box-shadow:0 0 5px light-dark(#6295b77a,#3cbdffa1);
-    }
-    [data-antigravity-winter-sidebar-host] [data-testid="project-header"]:is(:hover,:focus-visible,[data-winter-active-project]) {
-      box-shadow:inset 0 2px light-dark(#a4bfd2b0,#a9ddfbb5), inset 0 9px 10px -10px light-dark(#65acd6,#49c2ff);
-    }
-    .antigravity-winter-sidebar .winter-rail {
-      width:13px; background:linear-gradient(to left,var(--side-glow),transparent);
-      animation:agy-crystal-breathe 6.4s ease-in-out infinite;
-    }
-    .antigravity-winter-sidebar .winter-rail::after {
-      content:""; position:absolute; inset-inline-end:0; width:3px; height:22%;
-      background:linear-gradient(transparent,var(--side-ice),transparent);
-      animation:agy-rail-glint 8s ease-in-out infinite;
-    }
-    @keyframes agy-rail-glint { 0%,100% {opacity:0;transform:translateY(15%)} 28% {opacity:.75} 72% {opacity:.6;transform:translateY(310%)} }
-
-    [data-antigravity-winter-active] [role="dialog"]:has([data-testid="settings-sidebar"])::before {
-      content:""; pointer-events:none; position:absolute; z-index:2; inset:0; border-radius:inherit;
-      background:radial-gradient(ellipse 120px 40px at left top,light-dark(#5dadd17f,#68caff8e),transparent),
-                 radial-gradient(ellipse 120px 40px at right top,light-dark(#5dadd17f,#68caff8e),transparent);
-      box-shadow:inset 0 2px 0 light-dark(#a9cde3a0,#9ddcff9e);
-      mask-image:linear-gradient(#000,transparent 58px);
-      animation:agy-crystal-breathe 6.6s ease-in-out infinite;
-    }
-    [data-antigravity-winter-active] [data-testid="seasonal-touches-setting-row"] {
+    [data-agy-winter] [data-testid="project-header"]:is(:hover,:focus-visible,[data-agy-winter-project]) {
       position:relative;
+      box-shadow:inset 0 1px 0 var(--winter-edge), inset 0 5px 11px -7px var(--winter-shade);
     }
-    [data-antigravity-winter-active] [data-testid="seasonal-touches-setting-row"]::before {
-      content:""; position:absolute; inset:0 0 auto; height:2px; border-radius:10px 10px 0 0; pointer-events:none;
-      background:linear-gradient(90deg,light-dark(#9bbccc,#9ddcffa0),transparent 72%);
+    [data-agy-winter] [data-testid="project-header"]:is(:hover,:focus-visible,[data-agy-winter-project])::before {
+      content:""; position:absolute; pointer-events:none; inset:-7px 0 auto auto; width:75px; height:16px;
+      background:var(--winter-texture-end) right bottom/contain no-repeat;
+      opacity:.55;
     }
-    [data-antigravity-winter-active] [data-testid="seasonal-touches-setting-row"] [role="switch"] {
-      outline:1px solid light-dark(#a4c2d6,#aadfff99); outline-offset:3px;
+    [data-agy-winter] [data-testid="project-header-icon"]::after {
+      content:""; pointer-events:none; position:absolute; width:calc(100% + 3px); height:4px; inset:-2px auto auto -2px;
+      opacity:0; transform:translateY(-1px);
+      background:linear-gradient(180deg,var(--winter-pearl),var(--winter-edge));
+      clip-path:polygon(0 79%,12% 38%,27% 29%,41% 47%,59% 8%,76% 23%,92% 45%,100% 81%,88% 97%,53% 83%,16% 93%);
+      transition:opacity 170ms ease-out, transform 180ms ease-out;
     }
-    [data-antigravity-winter-active] [data-testid="seasonal-touches-setting-row"] [role="switch"]::after {
-      content:""; position:absolute; inset:-7px; border-radius:inherit; pointer-events:none;
-      box-shadow:0 0 9px 1px light-dark(#7db3cd65,#64beff8c);
-      animation:agy-crystal-breathe 5.6s ease-in-out infinite;
+    [data-agy-winter] [data-testid="project-header"]:is(:hover,:focus-visible,[data-agy-winter-project]) [data-testid="project-header-icon"]::after {
+      opacity:.92; transform:translateY(0);
     }
-
+    [data-agy-winter] [data-testid="seasonal-touches-setting-row"] [role="switch"] {
+      position:relative; outline:1px solid var(--winter-edge); outline-offset:2px;
+    }
+    .agy-winter-switch-glint {
+      position:absolute; pointer-events:none; inset:-4px; border-radius:inherit;
+      border:1px solid var(--winter-glisten); box-shadow:0 0 8px var(--winter-halo);
+      animation:agy-winter-switch-ring 440ms ease-out both;
+    }
+    @keyframes agy-winter-switch-ring {
+      0% {opacity:0;transform:scale(.86)}
+      26% {opacity:1}
+      100% {opacity:0;transform:scale(1.22)}
+    }
+    [data-agy-winter] [role="dialog"]:has([data-testid="settings-sidebar"])::before {
+      content:""; pointer-events:none; position:absolute; z-index:1; inset:0;
+      border-radius:inherit; border-top:1px solid var(--winter-edge);
+      background:
+        var(--winter-texture-start) 0 0/87px 20px no-repeat,
+        var(--winter-texture-end) 100% 0/72px 21px no-repeat,
+        radial-gradient(circle at 3% 7px,var(--winter-sparkle) 0 1px,transparent 2px),
+        radial-gradient(circle at 7% 11px,var(--winter-dust) 0 .8px,transparent 2px),
+        radial-gradient(circle at 94% 9px,var(--winter-dust) 0 1px,transparent 2px),
+        radial-gradient(circle at 97% 8px,var(--winter-sparkle) 0 1px,transparent 2px),
+        radial-gradient(ellipse 100px 23px at 2% 0%,var(--winter-halo),transparent),
+        radial-gradient(ellipse 115px 23px at 98% 0%,var(--winter-halo),transparent);
+    }
+    [data-agy-winter] [role="dialog"]:has([data-testid="settings-sidebar"]) .agy-winter-settings-light {
+      pointer-events:none; position:absolute; z-index:1; inset:0;
+      border-radius:inherit;
+      background:
+        radial-gradient(ellipse 120px 22px at 3% 0%,var(--winter-halo),transparent),
+        radial-gradient(ellipse 120px 22px at 97% 0%,var(--winter-halo),transparent);
+      animation:agy-winter-settings-reveal 740ms ease-out 150ms both;
+    }
+    @keyframes agy-winter-settings-reveal {
+      0% {opacity:0;transform:scaleX(.1)}
+      50% {opacity:1;transform:scaleX(.68)}
+      100% {opacity:0;transform:scaleX(1)}
+    }
     @media (prefers-reduced-motion: reduce) {
-      .antigravity-winter-decoration .winter-crystal,.antigravity-winter-decoration .winter-crystal::before,
-      .antigravity-winter-sidebar .winter-rail,.antigravity-winter-sidebar .winter-rail::after,
-      [data-antigravity-winter-active] [role="dialog"]:has([data-testid="settings-sidebar"])::before,
-      [data-antigravity-winter-active] [data-testid="seasonal-touches-setting-row"]::before {animation:none}
-      .antigravity-winter-sidebar .winter-rail::after { display:none }
+      [data-agy-winter] [data-testid="project-header-icon"]::after {transition:none}
+      .agy-winter-event,.agy-winter-switch-glint,.agy-winter-settings-light {display:none;animation:none!important}
+      .agy-winter-air,.agy-winter-crystal,.agy-winter-ice {animation:none!important}
+      .agy-winter-frost::after {transition:none}
     }
   `;
-
-  style.textContent += `
-    [data-antigravity-winter-paused] .antigravity-winter-decoration *,
-    [data-antigravity-winter-paused] .antigravity-winter-sidebar * {
-      animation-play-state: paused !important;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      [data-antigravity-winter-active] [data-testid="seasonal-touches-setting-row"] [role="switch"]::after { animation:none }
-    }
-  `;
-
+  if (iceTextures?.start && iceTextures?.end) {
+    style.textContent += '[data-agy-winter]{--winter-texture-start:url("' + iceTextures.start +
+      '");--winter-texture-end:url("' + iceTextures.end + '")}';
+  } else {
+    style.textContent += '[data-agy-winter]{--winter-texture-start:none;--winter-texture-end:none}';
+  }
   document.head.append(style);
-  const bank = 'M0 12C7 5 12 4 19 5S31 1 41 2 55 6 64 5 76 9 92 8 110 5 126 7 142 10 162 10 178 8 196 10 221 11 242 10 256 8 272 9 295 10 315 8 331 10 352 10 379 8 402 9 419 5 440 7 463 3 474 4 491 5 500 12L500 15C480 14 466 13 446 14S418 13 398 13 375 12 352 13 323 12 307 13 277 13 256 13 231 14 210 13 177 14 158 13 136 13 116 13 82 13 64 14 29 14 0 15Z';
-  const crystal = '<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"><path d="M16 3v26M5 9.5l22 13M5 22.5l22-13M13 6l3 3 3-3m-6 20 3-3 3 3M7 13l4-1-1-4m12 16-1-4 4-1M7 19l4 1-1 4m12-16-1 4 4 1"/></svg>';
-  let gradientIndex = 0;
-  const now = previewDate ?? new Date();
-  const holidays = (now.getMonth() === 11 && now.getDate() >= 24) || (now.getMonth() === 0 && now.getDate() === 1);
-  function detail(container, className, variables) {
+  const bank = 'M0 13C7 8 13 5 21 5S32 1 43 2 59 5 69 4 85 7 99 8 120 7 137 9 159 10 177 8 205 9 221 10 245 10 257 8 275 9 296 10 314 8 330 9 351 10 373 8 396 9 419 5 442 7 464 2 475 4 492 5 500 13L500 16C469 16 446 14 419 15S383 17 355 16 326 14 298 16 264 15 237 16 206 16 177 15 141 17 117 16 84 14 64 16 24 15 0 16Z';
+  const branches = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M16 2v28M4 9l24 14M4 23 28 9M13 5l3 3 3-3m-7 6 4 3 4-3m-7 16 3-3 3 3M6 13l5-1-1-4m12 16-1-4 5-1M6 19l5 1-1 4m12-16-1 4 5 1"/><circle cx="16" cy="16" r="1.1" fill="var(--winter-pearl)" stroke="none"/></svg>';
+  let snowId = 0;
+
+  const mounted = new Map();
+  const pending = new Set();
+  const listeners = new AbortController();
+  const eventOptions = {capture:true, signal:listeners.signal};
+  let activeProject;
+  let sidebar;
+  let enabled = false;
+  let armedUntil = 0;
+  let frame = 0;
+
+  function make(parent, className) {
     const element = document.createElement('span');
     element.className = className;
-    for (const [key, value] of Object.entries(variables)) element.style.setProperty('--' + key, value);
-    container.append(element);
+    element.setAttribute('aria-hidden','true');
+    parent.append(element);
     return element;
   }
-  function mount(overlay) {
-    if (overlay.querySelector('.' + decoration)) return;
-    const layer = document.createElement('div');
-    layer.className = decoration;
-    layer.setAttribute('aria-hidden', 'true');
-    const id = 'agy-winter-bank-' + ++gradientIndex;
-    layer.innerHTML = '<div class="winter-rim"></div><div class="winter-corner winter-corner-start"></div><div class="winter-corner winter-corner-end"></div>' + '<svg class="winter-bank" viewBox="0 0 500 19" preserveAspectRatio="none"><defs>' +
-      '<linearGradient id="' + id + '" x2="0%" y2="100%"><stop stop-color="var(--snow-top)"/>' +
-      '<stop offset=".61" stop-color="var(--snow-top)"/><stop offset="1" stop-color="var(--snow-base)"/></linearGradient></defs>' +
-      '<path d="' + bank + '" fill="url(#' + id + ')"/></svg><div class="winter-field"></div>';
-    const field = layer.querySelector('.winter-field');
-    for (let i = 0; i < 22; i++) {
-      detail(field, 'winter-drift', {
-        x: (3 + i * 4.35 + i % 4 * .45) + '%',
-        size: (2 + i % 4) + 'px',
-        duration: (5 + i % 6 * .75) + 's',
-        delay: -(i * 1.46 % 8.5) + 's',
-        travel: ((i * 11) % 41 - 20) + 'px',
-        strength: [.54, .72, .86, .58][i % 4]
-      });
-    }
-    for (const [x, top, size] of [[-.8, -17, 30],[1.9, -18, 23],[5.4, -13, 17],[8.7, -10, 12],[89.6, 5, 15],[92.6, 1, 20],[95.4, -4, 26],[97.1, 5, 35]]) {
-      detail(layer, 'winter-crystal', {x: x + '%', top: top + 'px', size: size + 'px'}).innerHTML = crystal;
-    }
-    if (holidays) {
-      for (let i = 0; i < 9; i++) detail(layer, 'winter-lamp', {x: (10 + i * 10) + '%', delay: i * 55 + 'ms'});
-    }
-    overlay.append(layer);
+
+  function once(element, timeout) {
+    const remove = () => {
+      clearTimeout(timer);
+      pending.delete(remove);
+      element.remove();
+    };
+    const timer = setTimeout(remove, timeout);
+    pending.add(remove);
+    element.addEventListener('animationend',event => { if (event.target === element) remove(); });
+    return element;
   }
 
-  let sidebarHost;
-  let sidebarLayer;
-  function syncSidebar() {
-    const setting = document.querySelector('[data-testid="seasonal-touches-setting-row"] [role="switch"]');
-    const enabled = setting
-      ? setting.getAttribute('aria-checked') === 'true'
-      : Boolean(document.querySelector(overlaySelector));
-    document.documentElement.toggleAttribute("data-antigravity-winter-active", enabled);
-    const nav = enabled ? document.querySelector('[data-testid="sidebar-navigation-items"]') : null;
-    const list = enabled ? document.querySelector('[data-testid="conversation-list-sidebar"]') : null;
-    let host = nav?.parentElement;
-    if (host && list) {
-      for (let depth = 0; host && depth < 7 && !host.contains(list); depth++) host = host.parentElement;
-      if (!host?.contains(list) || host === document.body || host === document.documentElement) host = nav.parentElement;
+  function unmount(overlay, decoration) {
+    decoration.layer.remove();
+    overlay.removeAttribute('data-agy-winter-source');
+    if (![...mounted].some(([source,bundle]) => source !== overlay && bundle.host === decoration.host)) {
+      decoration.host.removeAttribute('data-agy-winter-composer');
     }
-    if (host === sidebarHost && sidebarLayer?.isConnected) return;
-    sidebarHost?.removeAttribute('data-antigravity-winter-sidebar-host');
-    sidebarLayer?.remove();
-    sidebarHost = host;
-    if (!host) return;
-    host.dataset.antigravityWinterSidebarHost = getComputedStyle(host).position === 'static' ? 'static' : 'positioned';
-    sidebarLayer = document.createElement('div');
-    sidebarLayer.className = 'antigravity-winter-sidebar';
-    sidebarLayer.setAttribute('aria-hidden', 'true');
-    detail(sidebarLayer, 'winter-rail', {});
-    for (let i = 0; i < 6; i++) detail(sidebarLayer, 'winter-sidebar-flake', {
-      x:(3 + i % 4 * 2) + 'px', top:(5 + i * 16) + '%', size:(2 + i % 3) + 'px',
-      duration:(5 + i % 4) + 's', delay:-(i * 1.7 % 8) + 's'
-    });
-    host.append(sidebarLayer);
+    mounted.delete(overlay);
   }
 
-
-  let armedUntil = 0;
-  let movementUntil = 0;
-  function arm() { armedUntil = performance.now() + 2000; }
-  function scatter(layer) {
-    if (motion.matches || performance.now() < movementUntil) return;
-    movementUntil = performance.now() + 670;
-    const glint = detail(layer, 'winter-glint', {});
-    setTimeout(() => glint.remove(), 680);
-    for (let i = 0; i < 12; i++) {
-      const flake = document.createElement('i');
-      flake.className = 'winter-burst';
-      flake.style.setProperty('--size', (2 + i % 3) + 'px');
-      flake.style.setProperty('--x', (8 + i * 7.5) + '%');
-      flake.style.setProperty('--travel', ((i < 6 ? -1 : 1) * (18 + i % 4 * 13)) + 'px');
-      flake.style.setProperty('--rise', (-15 - i % 4 * 9) + 'px');
-      flake.style.setProperty('--delay', i % 6 * 16 + 'ms');
-      layer.append(flake);
-      flake.addEventListener('animationend', () => flake.remove(), {once:true});
-      setTimeout(() => flake.remove(), 600);
-    }
-  }
-  const listeners = new AbortController();
-  const options = {capture:true, signal:listeners.signal};
-  document.addEventListener('click', event => {
-    if (event.target.closest?.('button[data-testid="send-button"]:not(:disabled), [data-testid="chat-composer-send-wrapper"] button:not(:disabled)')) arm();
-  }, options);
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.isComposing && event.target.closest?.('[contenteditable="true"]')) arm();
-  }, options);
-  const structure = [
-    overlaySelector, '[data-testid="sidebar-navigation-items"]', '[data-testid="conversation-list-sidebar"]',
-    '[data-testid="seasonal-touches-setting-row"]', '[data-testid="project-header"]',
-    '[data-testid="conversation-row-sidebar"][data-selected="true"]'
-  ].join(',');
-  let activeProject;
-  function updateActiveProject() {
-    const row = sidebarHost?.querySelector('[data-testid="conversation-row-sidebar"][data-selected="true"]');
-    const project = row?.closest('[data-sidebar-section-id]')?.dataset.sidebarSectionId ||
-      new URL(location.href).searchParams.get('project');
-    const header = project ? sidebarHost?.querySelector(
-      '[data-sidebar-section-drop-id="' + CSS.escape(project) + '"] [data-testid="project-header"]'
-    ) : undefined;
+  function setActiveProject() {
+    const row = enabled && document.querySelector(selectedSelector);
+    const project = enabled && (row?.closest('[data-sidebar-section-id]')?.dataset.sidebarSectionId ||
+      new URL(location.href).searchParams.get('project'));
+    const header = project ? document.querySelector('[data-sidebar-section-drop-id="' + CSS.escape(project) + '"] ' + headerSelector) : null;
     if (header === activeProject) return;
-    activeProject?.removeAttribute('data-winter-active-project');
+    activeProject?.removeAttribute('data-agy-winter-project');
     activeProject = header;
-    activeProject?.setAttribute('data-winter-active-project', '');
+    activeProject?.setAttribute('data-agy-winter-project','');
   }
-  function syncVisibility() {
-    document.documentElement.toggleAttribute('data-antigravity-winter-paused', document.hidden);
-  }
-  document.addEventListener('visibilitychange', syncVisibility, options);
-  syncVisibility();
-  let frame = 0;
-  function refreshLayout() {
+
+  function refresh(animate = false) {
     frame = 0;
-    document.querySelectorAll(overlaySelector).forEach(mount);
-    syncSidebar();
-    updateActiveProject();
+    const toggle = document.querySelector(switchSelector);
+    const overlays = [...document.querySelectorAll(overlaySelector)];
+    const wasEnabled = enabled;
+    enabled = toggle ? toggle.getAttribute('aria-checked') === 'true' : overlays.length > 0;
+    document.documentElement.toggleAttribute('data-agy-winter',enabled);
+    for (const [overlay,decoration] of mounted) {
+      if (!enabled || !overlay.isConnected) unmount(overlay,decoration);
+    }
+    if (enabled) for (const overlay of overlays) {
+      const host = overlay.parentElement;
+      if (!host || mounted.has(overlay)) continue;
+      host.setAttribute('data-agy-winter-composer','');
+      overlay.setAttribute('data-agy-winter-source','');
+      const layer = make(host,'agy-winter-frost');
+      make(layer,'agy-winter-air');
+      if (iceTextures) {
+        make(layer,'agy-winter-ice agy-winter-ice-start');
+        make(layer,'agy-winter-ice agy-winter-ice-end');
+      }
+      const gradient = 'agy-winter-snow-' + ++snowId;
+      make(layer,'agy-winter-snowcap').innerHTML = '<svg viewBox="0 0 500 19" preserveAspectRatio="none"><defs><linearGradient id="' + gradient +
+        '" x2="0%" y2="100%"><stop stop-color="var(--winter-pearl)"/><stop offset=".59" stop-color="var(--winter-pearl)"/><stop offset="1" stop-color="var(--winter-ice)"/></linearGradient></defs><path fill="url(#' + gradient + ')" d="' + bank + '"/></svg>';
+      for (const [offset,top,size,angle,opacity] of [
+        ['-12px',-13,26,12,.9],['24px',-26,18,23,.75],['66px',-13,13,8,.62],['90px',-9,9,19,.56],
+        ['calc(100% - 100px)',-13,12,12,.59],['calc(100% - 68px)',-35,16,27,.76],
+        ['calc(100% - 40px)',-50,19,8,.67],['calc(100% - 12px)',-14,28,17,.94]
+      ]) {
+        const crystal = make(layer,'agy-winter-crystal');
+        crystal.style.setProperty('--offset', offset);
+        crystal.style.setProperty('--top', top + 'px');
+        crystal.style.setProperty('--size', size + 'px');
+        crystal.style.setProperty('--angle', angle + 'deg');
+        crystal.style.setProperty('--frost-opacity', opacity);
+        crystal.innerHTML = branches;
+      }
+      if (holidays) make(layer,'agy-winter-snow-lights');
+      mounted.set(overlay,{host,layer});
+    }
+    const nextSidebar = enabled ? document.querySelector(sidebarSelector) : null;
+    if (nextSidebar !== sidebar) {
+      sidebar?.removeAttribute('data-agy-winter-sidebar');
+      sidebar = nextSidebar;
+      if (sidebar) sidebar.dataset.agyWinterSidebar = getComputedStyle(sidebar).position === 'static' ? 'static' : 'positioned';
+    }
+    setActiveProject();
+    if (!enabled) {
+      armedUntil = 0;
+      for (const stop of pending) stop();
+    } else if (animate === true && !wasEnabled && toggle && !reducedMotion.matches && !document.hidden) {
+      const dialog = toggle.closest('[role="dialog"]');
+      once(make(toggle,'agy-winter-switch-glint'),540);
+      if (dialog) once(make(dialog,'agy-winter-settings-light'),1000);
+      pulse();
+    }
   }
-  function containsControl(node) {
-    return node.nodeType === 1 && (node.matches(structure) ||
-      (node.childElementCount > 0 && node.querySelector(structure)));
+
+  function pulse() {
+    if (!enabled || reducedMotion.matches || document.hidden) return;
+    const layer = [...mounted.values()].at(-1)?.layer;
+    if (!layer || layer.querySelector('.agy-winter-event')) return;
+    const burst = once(make(layer,'agy-winter-event'),1750);
+    make(burst,'agy-winter-runner');
+    for (const [index,offset] of [[0,-16],[1,-10],[2,-4],[3,2],[4,7],[5,12],[6,19]]) {
+      const spark = make(burst,'agy-winter-spark');
+      spark.style.setProperty('--x',offset + 'px');
+      spark.style.setProperty('--y',(-10 - index % 3 * 5) + 'px');
+      spark.style.setProperty('--size',(2 + index % 2) + 'px');
+      spark.style.setProperty('--delay',(475 + index * 22) + 'ms');
+    }
+  }
+
+  document.addEventListener('click',event => {
+    if (enabled && event.target.closest?.('button[data-testid="send-button"]:not(:disabled), [data-testid="chat-composer-send-wrapper"] button:not(:disabled)')) {
+      armedUntil = performance.now() + 2000;
+    }
+  },eventOptions);
+  document.addEventListener('keydown',event => {
+    if (enabled && event.key === 'Enter' && !event.isComposing && event.target.closest?.('[contenteditable="true"]')) {
+      armedUntil = performance.now() + 2000;
+    }
+  },eventOptions);
+  function matches(node,selector) {
+    return node.nodeType === 1 && (node.matches(selector) || (node.childElementCount && node.querySelector(selector)));
   }
   const observer = new MutationObserver(records => {
-    let layoutChanged = false;
+    let layout = false;
+    let toggleChanged = false;
     let sent = false;
-    const armed = performance.now() < armedUntil;
+    const armed = enabled && performance.now() < armedUntil;
     for (const record of records) {
       if (record.type === 'attributes') {
-        layoutChanged ||= record.target.matches('[data-testid="conversation-row-sidebar"],[data-testid="seasonal-touches-setting-row"] [role="switch"]');
-        continue;
-      }
-      if (!layoutChanged) {
-        for (const node of record.addedNodes) if (containsControl(node)) { layoutChanged = true; break; }
-        if (!layoutChanged) for (const node of record.removedNodes) if (containsControl(node)) { layoutChanged = true; break; }
-      }
-      if (armed && !sent) for (const node of record.addedNodes) {
-        if (node.nodeType === 1 && (node.matches('[data-testid="user-message"]') ||
-            (node.childElementCount && node.querySelector('[data-testid="user-message"]')))) { sent = true; break; }
+        toggleChanged ||= record.target.matches(switchSelector);
+        layout ||= toggleChanged || record.target.matches('[data-testid="conversation-row-sidebar"]');
+      } else {
+        for (const node of record.addedNodes) {
+          if (!layout && matches(node,structure)) layout = true;
+          if (armed && !sent && matches(node,'[data-testid="user-message"]')) sent = true;
+        }
+        for (const node of record.removedNodes) if (!layout && matches(node,structure)) layout = true;
       }
     }
-    if (layoutChanged) {
-      if (document.hidden || records.some(record => record.type === 'attributes' &&
-          record.target.matches('[data-testid="seasonal-touches-setting-row"] [role="switch"]'))) {
-        if (frame) cancelAnimationFrame(frame);
-        refreshLayout();
-      } else if (!frame) frame = requestAnimationFrame(refreshLayout);
-    }
+    if (toggleChanged || (layout && document.hidden)) {
+      if (frame) cancelAnimationFrame(frame);
+      refresh(toggleChanged);
+    } else if (layout && !frame) frame = requestAnimationFrame(refresh);
     if (sent) {
       armedUntil = 0;
-      const layer = document.querySelector(overlaySelector + ' > .' + decoration);
-      if (layer) scatter(layer);
+      pulse();
     }
   });
-  observer.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['aria-checked','data-selected']});
-  refreshLayout();
+  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-checked','data-selected']});
+  refresh();
 
-  window.addEventListener('pagehide', () => { observer.disconnect(); if (frame) cancelAnimationFrame(frame); listeners.abort(); document.documentElement.removeAttribute('data-antigravity-winter-active'); sidebarHost?.removeAttribute('data-antigravity-winter-sidebar-host'); sidebarLayer?.remove(); }, {once:true});
+  window.addEventListener('pagehide',() => {
+    observer.disconnect();
+    listeners.abort();
+    if (frame) cancelAnimationFrame(frame);
+    for (const stop of pending) stop();
+    for (const [overlay,decoration] of mounted) unmount(overlay,decoration);
+    activeProject?.removeAttribute('data-agy-winter-project');
+    sidebar?.removeAttribute('data-agy-winter-sidebar');
+    document.documentElement.removeAttribute('data-agy-winter');
+    style.remove();
+  },{once:true});
 }
 
 module.exports = {installWinterTouches};

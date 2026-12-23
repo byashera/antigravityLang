@@ -63,7 +63,7 @@ try {
     } elseif ($result.Changed) {
         Write-SetupStatus 'Backup' $result.Backup
         if ($result.PreviousBackup) { Write-SetupStatus 'Previous' $result.PreviousBackup }
-        Write-SetupStatus 'Complete' 'Language patch installed. Antigravity will open in English.' 'Green'
+        Write-SetupStatus 'Complete' 'Language patch installed. Open Antigravity to use your selected language.' 'Green'
     } else {
         Write-SetupStatus 'Complete' 'The language patch is already installed.' 'Green'
     }

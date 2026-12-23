@@ -111,7 +111,7 @@ internal sealed class InstallerWindow : Form
             AccessibleName = "AntigravityLang"
         });
         summary.Controls.Add(TextLabel("Available", 12F, Muted, false, 29, 118, 170, 24));
-        languageCount = TextLabel("22", 41F, Ink, true, 25, 134, 165, 76);
+        languageCount = TextLabel("30", 41F, Ink, true, 25, 134, 165, 76);
         summary.Controls.Add(languageCount);
         summary.Controls.Add(TextLabel("interface languages", 12F, Muted, false, 29, 210, 186, 30));
         summary.Controls.Add(new Panel { Bounds = new Rectangle(32, 246, 159, 1), BackColor = Border });
@@ -274,7 +274,8 @@ internal sealed class InstallerWindow : Form
             if (installed != null)
             {
                 version.Text = "Antigravity " + installed;
-                languageCount.Text = installed.StartsWith("2.36.", StringComparison.Ordinal) || installed.StartsWith("2.37.", StringComparison.Ordinal) ? "15" : "22";
+                languageCount.Text = installed == "2.43.0" ? "30" :
+                    installed.StartsWith("2.36.", StringComparison.Ordinal) || installed.StartsWith("2.37.", StringComparison.Ordinal) ? "15" : "22";
             }
             AppendOutput(line);
         });

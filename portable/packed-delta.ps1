@@ -37,7 +37,7 @@ function Expand-PackedLocalizationArchive([string]$Archive, [string]$Destination
                 $group = $reader.ReadUInt32()
                 $offset = $reader.ReadUInt32()
                 $length = $reader.ReadUInt32()
-                if ($group -gt 255 -or $length -lt 1 -or $output.Position + [long]$length -gt $expectedBytes) {
+                if ($group -gt 511 -or $length -lt 1 -or $output.Position + [long]$length -gt $expectedBytes) {
                     throw 'Invalid patch operation.'
                 }
                 $source = $original

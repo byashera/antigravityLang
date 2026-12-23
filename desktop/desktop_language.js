@@ -1,11 +1,13 @@
 const LANGUAGE_CHANNEL = 'antigravity-localization:interface-language';
-const languageCodes = ['en', 'tr', 'de', 'es', 'fr', 'pt-BR', 'it', 'nl', 'pl', 'uk', 'ru', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'ar', 'id', 'vi', 'th', 'hi', 'bn', 'ur'];
+const additionalLanguages = ['cs', 'ro', 'sv', 'fil', 'ms', 'fi', 'kk', 'es-419'];
+const languageCodes = ['en', 'tr', 'de', 'es', 'fr', 'pt-BR', 'it', 'nl', 'pl', 'uk', 'ru', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'ar', 'id', 'vi', 'th', 'hi', 'bn', 'ur', ...additionalLanguages];
 const translatedCodes = languageCodes.filter(code => code !== 'en' && code !== 'tr');
 const localeCatalogs = {
   en: require('../locales/desktop/en.json'),
   ...Object.fromEntries(translatedCodes.map(code => [code, require('../locales/desktop/' + code + '.json')]))
 };
-const localeReadmes = Object.fromEntries(translatedCodes.map(code => [code, require('../locales/desktop/readme/' + code + '.json')]));
+const localeReadmes = Object.fromEntries(translatedCodes.filter(code => !additionalLanguages.includes(code))
+  .map(code => [code, require('../locales/desktop/readme/' + code + '.json')]));
 const nativeDialogKeys = new Set([
   'Confirm Quit', 'Are you sure you want to quit?', 'There may be agents or background tasks running.',
   'WSL distro not found', 'The WSL distro "{distro}" is no longer installed.', 'Antigravity opened on Windows instead.',
@@ -192,8 +194,9 @@ function mainLanguageBridge(file, labels, hubProtocol) {
       const frame = event.senderFrame;
       if (frame?.parent) return;
       const isLanguage = supported.includes(value);
+      const isNativeLanguage = value !== null && typeof value === 'object' && supported.includes(value.nativeLanguage);
       const isFont = value !== null && typeof value === 'object' && fonts.includes(value.font);
-      if (isLanguage || isFont) {
+      if (isLanguage || isNativeLanguage || isFont) {
         if (!require('./utils').isLocalHubTopFrame(event)) return;
         const url = new URL(frame.url || event.sender.getURL());
         if (url.protocol !== ${JSON.stringify(hubProtocol)} || !['127.0.0.1', 'localhost'].includes(url.hostname)) return;
@@ -201,8 +204,8 @@ function mainLanguageBridge(file, labels, hubProtocol) {
           savePreference(fontFile, value.font);
           font = value.font;
         } else {
-          savePreference(file, value);
-          active = globalThis[key] = value;
+          if (isLanguage) savePreference(file, value);
+          active = globalThis[key] = isNativeLanguage ? value.nativeLanguage : value;
           try {
             const menu = Menu.getApplicationMenu();
             if (menu) Menu.setApplicationMenu(globalThis[Symbol.for('antigravity-localization.locale-menu')](menu));
@@ -212,8 +215,11 @@ function mainLanguageBridge(file, labels, hubProtocol) {
         for (const contents of webContents.getAllWebContents()) {
           try {
             const target = new URL(contents.getURL());
-            if (isLanguage && target.origin === url.origin) refreshSwarm(contents);
-            if (target.origin === url.origin) contents.send(${JSON.stringify(LANGUAGE_CHANNEL)}, {active, preferred: active, font});
+            if ((isLanguage || isNativeLanguage) && target.origin === url.origin) refreshSwarm(contents);
+            // A native locale is a runtime overlay and leaves the saved patch preference alone.
+            if (!isNativeLanguage && target.origin === url.origin) contents.send(${JSON.stringify(LANGUAGE_CHANNEL)}, {
+              active, preferred: isLanguage ? value : fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : 'en', font
+            });
           } catch {}
         }
       }
@@ -284,7 +290,7 @@ ${turkish}
 `;
 }
 
-function installLanguageSelector(initialState, request, codes, catalogs, modernSettings = false) {
+function installLanguageSelector(initialState, request, codes, catalogs, modernSettings = false, nativeSettings = false) {
   const id = 'antigravity-localization-interface-language';
   let update;
   const attach = () => {
@@ -296,7 +302,7 @@ function installLanguageSelector(initialState, request, codes, catalogs, modernS
       : document.getElementById('agent-permissions');
     if (!anchor) return;
     let state = initialState;
-    try { state = request() || state; } catch {}
+    try { state = {...state, ...request()}; } catch {}
     state ||= { active: 'en', preferred: 'en' };
     const displayName = (language, code) => {
       const name = new Intl.DisplayNames([language], {type: 'language', languageDisplay: 'standard'}).of(code);
@@ -351,7 +357,7 @@ function installLanguageSelector(initialState, request, codes, catalogs, modernS
     const options = new Map();
     const englishNames = new Intl.DisplayNames('en', { type: 'language' });
     const englishOrder = new Intl.Collator('en');
-    const regionNames = { 'pt-BR': 'Portuguese (Brazil)', 'zh-Hans': 'Chinese (Simplified)', 'zh-Hant': 'Chinese (Traditional)' };
+    const regionNames = { 'pt-BR': 'Portuguese (Brazil)', 'es-419': 'Spanish (Latin America)', 'zh-Hans': 'Chinese (Simplified)', 'zh-Hant': 'Chinese (Traditional)' };
     const sortName = code => regionNames[code] ?? englishNames.of(code);
     const orderedCodes = [...codes].sort((a, b) => {
       if (a === 'en') return b === 'en' ? 0 : -1;
@@ -394,8 +400,10 @@ function installLanguageSelector(initialState, request, codes, catalogs, modernS
       });
     }
     const describe = () => {
-      label.textContent = textFor('Interface language', 'Arayüz dili');
-      selected.textContent = options.get(state.preferred).name;
+      label.textContent = nativeSettings
+        ? textFor('Patch language', 'Yama dili')
+        : textFor('Interface language', 'Arayüz dili');
+      selected.textContent = (options.get(state.preferred) || options.get('en')).name;
       for (const [value, { option, check, description }] of options) {
         const checked = value === state.preferred;
         option.setAttribute('aria-checked', String(checked));
@@ -405,7 +413,10 @@ function installLanguageSelector(initialState, request, codes, catalogs, modernS
         check.style.visibility = checked ? 'visible' : 'hidden';
         description.textContent = displayName(state.active, value);
       }
-      status.textContent = textFor('The language used for menus and settings.', 'Menülerin ve ayarların görüntülendiği dil.');
+      status.textContent = nativeSettings
+        ? textFor('Used when Antigravity’s display language is English.', 'Antigravity’nin görüntüleme dili İngilizceyken kullanılır.')
+        : textFor('The language used for menus and settings.', 'Menülerin ve ayarların görüntülendiği dil.');
+      row.style.display = state.nativeOwnsLocale ? 'none' : '';
     };
     update = next => { Object.assign(state, next); describe(); };
     describe();
@@ -471,7 +482,7 @@ function installLanguageSelector(initialState, request, codes, catalogs, modernS
           if (revision === opening) menu.removeAttribute('data-starting-style');
         });
       }
-      const option = options.get(state.preferred).option;
+      const option = (options.get(state.preferred) || options.get('en')).option;
       revealOption(option);
       if (keyboard) option.focus({ preventScroll: true });
     };
@@ -702,7 +713,7 @@ function installFontSelector(initialState, request, webFrame, fontData, catalogs
 function createNativeCatalogLoader() {
   const aliases = { 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW' };
   const available = new Set(['tr', 'de', 'es', 'fr', 'pt-BR', 'it', 'nl', 'pl', 'uk', 'ru', 'ja', 'ko',
-    'zh-CN', 'zh-TW', 'id', 'vi', 'th', 'hi', 'bn']);
+    'zh-CN', 'zh-TW', 'id', 'vi', 'th', 'hi', 'bn', 'cs', 'ro', 'sv', 'fil', 'ms', 'fi', 'kk', 'es-419']);
   const cache = new Map();
   const load = code => {
     if (!cache.has(code)) {

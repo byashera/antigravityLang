@@ -1,4 +1,11 @@
 function translateLocaleDynamic(text, language, catalog) {
+  const more = /^Show ([\d,]+) more(\.{3}|…)?$/i.exec(text);
+  if (more) {
+    const count = Number(more[1].replaceAll(',', '')).toLocaleString(language);
+    const label = catalog['Show {count} more'];
+    if (label) return label.replace('{count}', count);
+    if (language === 'tr') return count + ' tane daha göster' + (more[2] ? '…' : '');
+  }
   const languageIndex = ['tr', 'de', 'es', 'fr'].indexOf(language);
   const usesCatalog = languageIndex < 0;
   if (usesCatalog && !Object.hasOwn(catalog, 'Model for {mode}, currently {model}')) return text;

@@ -33,7 +33,7 @@ function resolveSettingsQuery(query, catalog) {
   return query;
 }
 
-function installSettingsSearch(getCatalog, resolveQuery, localize) {
+function installSettingsSearch(getCatalog, resolveQuery, localize, preserveNativeSearch = () => false) {
   const inputs = new WeakMap();
   const page = document;
   const nativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
@@ -152,7 +152,7 @@ function installSettingsSearch(getCatalog, resolveQuery, localize) {
     visible.removeAttribute('data-settings-search');
     visible.removeAttribute('id');
     visible.setAttribute('data-antigravity-localization-ignore', '');
-    visible.placeholder = localize('Search settings');
+    visible.placeholder = preserveNativeSearch() ? native.placeholder : localize('Search settings');
     visible.setAttribute('aria-label', visible.placeholder);
     native.style.cssText += ';position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
     native.setAttribute('aria-hidden', 'true');
@@ -193,7 +193,7 @@ function installSettingsSearch(getCatalog, resolveQuery, localize) {
       if (!event.target.closest?.('button')) return;
       requestAnimationFrame(() => { mirror(); visible.focus(); });
     });
-    inputs.set(native, {visible, attrObserver, send});
+    inputs.set(native, {native, visible, attrObserver, send});
     if (page.activeElement === native) visible.focus({preventScroll: true});
     mirror();
   }
@@ -205,7 +205,7 @@ function installSettingsSearch(getCatalog, resolveQuery, localize) {
     attach();
     const input = inputs.get(page.querySelector('[data-testid="settings-search-input"]'));
     if (!input) return;
-    const label = localize('Search settings');
+    const label = preserveNativeSearch() ? input.native.placeholder : localize('Search settings');
     input.visible.placeholder = label;
     input.visible.setAttribute('aria-label', label);
     input.send();
